@@ -385,7 +385,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                  autoplay loop muted playsinline webkit-playsinline preload="auto"
                  disablepictureinpicture controlslist="nodownload noremoteplayback"
                  aria-hidden="true">
-            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_Black_Gold_2027.mp4?v=20261206-refined-shadow" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261207-ios-level40" type="video/mp4">
+            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261207-v6" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261207-v6-ios-level40" type="video/mp4">
           </video>
         </div>
         <div class="hero-layout shell">
