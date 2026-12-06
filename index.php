@@ -35,7 +35,7 @@ $translations = [
         'hero_footnote' => 'WORLD VISUAL — イメージビジュアル',
         'story_heading1' => '闇の底に',
         'story_heading2' => '忘れられた聖域がある',
-        'story_text1' => '「帰らずの片道回廊」 と呼ばれる地下迷宮。一度踏み入れたら、生きて引き返すことが許されないと恐れられている。揺れる松明を頼りに、古代の遺物へと続く道を探し出す、一人称視点のダンジョン探索ゲーム。',
+        'story_text1' => '世界のどこかに「帰らずの片道回廊」 と呼ばれ、古代の遺物が眠るとされる地下迷宮がある。そこは一度踏み入れたら、生きて引き返すことが許されないと恐れられている。迷宮の入口に現れたのは老練の冒険者オルリック。プレイヤーはオルリックとなって、松明を頼りに、古代の遺物を手にして迷宮の出口を探し出す、一人称視点のダンジョン探索ゲーム。',
         'story_text2_before' => '入口近くの鍵を手にすると',
         'story_text2_timer' => '10分間のカウントダウン',
         'story_text2_after_timer' => 'が始まる。迷宮に隠された',
@@ -54,9 +54,7 @@ $translations = [
 電子とアコースティックの両面から追及する。
 ゲームミュージック制作の経験から3Dダンジョンとドローンという
 全く新しい融合を発案し、今作の開発に至る。
-その他の活動として、AIによる音楽生成やSylvan Echoes名義では
-Spotifyで20万回以上再生されるダンジョンシンセの音源をリリース
-するなど多岐にわたっている。',
+その他の活動として、AIバンドZulu Butterflyでのアヴァンギャルド・ミュージックの探求。そして、Spotifyで20万回以上再生されているダンジョンシンセ・プロジェクトSylvan Echoesなど多岐にわたっている。',
         'credits_game_designer_bio' => 'ゲーム・Web・UI/UXのデザインを通じて、RusTrataの世界観と探索体験を形にする。ダンジョンの表現や操作画面、ポータルサイトまで一貫して設計し、遊びやすさとダークファンタジーの没入感の両立を追求する。',
         'credits_special_thanks' => 'Liveにお越しの皆様',
         'gallery_heading1' => '迷宮の',
@@ -95,6 +93,26 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'controls_pc_alt' => 'PC keyboard and mouse controls diagram',
         'controls_mobile_alt' => 'Smartphone directional buttons and CONFIG controls diagram',
         'controls_config_alt' => 'Audio, shadow, mode, and language settings diagram',
+
+        'goods_heading1' => 'オフィシャル',
+        'goods_zoom' => '拡大表示',
+        'goods_close' => '閉じる',
+        'goods_dialog_title' => '商品画像の拡大表示',
+        'goods_heading2' => 'グッズ',
+        'goods_intro1' => '第一弾',
+        'goods_price' => '予定販売価格：〇〇〇円（税込）',
+        'goods_section_aria' => 'RusTrata official goods',
+        'goods_card1_title' => 'ロゴ・アクリル・キーホルダー',
+        'goods_card1_desc' => 'RusTrataロゴをそのまま活かした、透明感のあるアクリルキーホルダー。左チェーン仕様の存在感あるデザインです。',
+        'goods_card2_title' => 'オルリック・アクリル・スタンド',
+        'goods_card2_desc' => 'ランタンを携えた老人探索者「オルリック」を立体感あるアクリルスタンドに。透明台座付きの記念アイテムです。',
+        'goods_image_label' => '商品画像',
+        'goods_description_label' => '商品説明',
+        'goods_sales_label' => '販売先',
+        'goods_sales_text' => 'Bandcamp・ライブ会場にて販売予定',
+        'goods_keychain_alt' => 'RusTrata 公式アクリルキーホルダーの商品イメージ',
+        'goods_stand_alt' => 'RusTrata 公式アクリルスタンドの商品イメージ',
+
         'login_heading1' => '扉の向こうへ。',
         'login_heading2' => '探索を始めよう。',
         'login_intro' => 'ゲームを始めるにはログインが必要です。LOGIN IDとPASSWORDを入力し、封印された聖域へ進んでください。',
@@ -127,7 +145,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'hero_footnote' => 'WORLD VISUAL — CONCEPT ART',
         'story_heading1' => 'Beneath the darkness,',
         'story_heading2' => 'a forgotten sanctuary awaits.',
-        'story_text1' => 'An underground labyrinth known as the “One-Way Corridor of No Return.” It is feared that anyone who enters will never return alive. Guided by flickering torches, seek the path to ancient relics in this first-person dungeon exploration game.',
+        'story_text1' => 'Somewhere in the world lies an underground labyrinth known as the “One-Way Corridor of No Return,” where an ancient relic is said to lie hidden. It is feared that anyone who enters will never return alive. At its entrance appears Orlik, a seasoned adventurer. In this first-person dungeon exploration game, you play as Orlik, guided by torchlight as you seek the ancient relic and search for a way out of the labyrinth.',
         'story_text2_before' => 'Collect the key near the entrance to start the ',
         'story_text2_timer' => 'ten-minute countdown',
         'story_text2_after_timer' => '. Find all ',
@@ -142,7 +160,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'sound_definition' => 'A style of music that explores continuous tones, layered resonance, and subtle changes over time.',
         'sound_visual_label' => 'An unseen landscape, heard in the abyss.',
         'credits_heading' => 'THE CREATORS',
-        'credits_director_bio' => 'As a sound designer, he pursues primitive drone music through both electronic and acoustic approaches. Drawing on his experience in game music, he conceived the unusual fusion of a 3D dungeon and drone music that led to this game. His other work includes AI-assisted music creation and dungeon synth releases under the name Sylvan Echoes, which have surpassed 200,000 plays on Spotify.',
+        'credits_director_bio' => 'As a sound designer, he pursues primitive drone music through both electronic and acoustic approaches. Drawing on his experience in game music, he conceived the unusual fusion of a 3D dungeon and drone music that led to this game. His other activities range from exploring avant-garde music with the AI band Zulu Butterfly to his dungeon synth project Sylvan Echoes, which has garnered over 200,000 plays on Spotify.',
         'credits_game_designer_bio' => 'Through game, web, and UI/UX design, he shapes the world of RusTrata and the experience of exploring it. From the dungeon environments and controls to the portal website, his design work seeks to combine intuitive play with immersive dark fantasy.',
         'credits_special_thanks' => 'Everyone who joined us at the live show ♪',
         'gallery_heading1' => 'GLIMPSES OF',
@@ -178,6 +196,26 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'controls_pc_alt' => 'PC keyboard and mouse controls diagram',
         'controls_mobile_alt' => 'Smartphone directional buttons and CONFIG controls diagram',
         'controls_config_alt' => 'Audio, shadow, mode, and language settings diagram',
+
+        'goods_heading1' => 'OFFICIAL',
+        'goods_zoom' => 'View larger image',
+        'goods_close' => 'Close',
+        'goods_dialog_title' => 'Enlarged product image',
+        'goods_heading2' => 'GOODS',
+        'goods_intro1' => 'FIRST DROP',
+        'goods_price' => 'Planned price: ¥TBD (tax included)',
+        'goods_section_aria' => 'RusTrata official goods',
+        'goods_card1_title' => 'LOGO ACRYLIC KEYCHAIN',
+        'goods_card1_desc' => 'A transparent acrylic keychain built directly from the RusTrata logo, with a left-side chain attachment.',
+        'goods_card2_title' => 'ORLIK ACRYLIC STAND',
+        'goods_card2_desc' => 'An acrylic stand of the lantern-bearing elder explorer “Orlik,” presented with a transparent base and dark-fantasy atmosphere.',
+        'goods_image_label' => 'PRODUCT IMAGE',
+        'goods_description_label' => 'DESCRIPTION',
+        'goods_sales_label' => 'SALES',
+        'goods_sales_text' => 'Planned for Bandcamp and live-venue sales',
+        'goods_keychain_alt' => 'RusTrata official acrylic keychain product visual',
+        'goods_stand_alt' => 'RusTrata official acrylic stand product visual',
+
         'login_heading1' => 'Beyond the gate,',
         'login_heading2' => 'your journey begins.',
         'login_intro' => 'Log in to enter the dungeon. Enter your LOGIN ID and PASSWORD to step into the sealed sanctuary.',
@@ -209,8 +247,15 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         const ua = navigator.userAgent || '';
         const isIPad = /iPad/i.test(ua) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isOtherTablet = /Android/i.test(ua) && !/Mobile/i.test(ua) ||
-          /Tablet|PlayBook|Silk|Kindle/i.test(ua);
+        const shortSide = Math.min(Number(screen.width) || 9999, Number(screen.height) || 9999);
+        const smallTouchScreen = navigator.maxTouchPoints > 0 && shortSide < 600;
+        const explicitTablet = /Tablet|PlayBook|Silk|Kindle/i.test(ua);
+        const isOtherTablet = explicitTablet || (/Android/i.test(ua) && !/Mobile/i.test(ua) && !smallTouchScreen);
+        const isPhone = !isIPad && !explicitTablet && (/iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua) || smallTouchScreen);
+        if (isPhone) {
+          document.documentElement.classList.add('rustrata-phone');
+          return;
+        }
         if (!isIPad && !isOtherTablet) return;
 
         document.documentElement.classList.add('rustrata-tablet-pc');
@@ -251,7 +296,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         const sync = () => {
           pending = false;
           const desktop = matchMedia('(pointer: fine)').matches &&
-                          !root.classList.contains('rustrata-tablet-pc');
+                          !root.classList.contains('rustrata-tablet-pc') && !root.classList.contains('rustrata-phone');
           const compact = desktop && window.innerWidth <= 1200;
           root.classList.toggle('rustrata-compact-desktop', compact);
           if (compact) {
@@ -275,12 +320,12 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=hero-cinema-no-bars-mobile-align-20261118">
+    <link rel="stylesheet" href="portal.css?v=goods-20261207-v5">
   </head>
   <body>
     <div class="ambient"></div>
     <!-- Fixed navigation is kept outside the centered shell so its background covers the entire viewport. -->
-    <header class="site-header" id="site-header">
+    <header class="site-header is-hero-transparent" id="site-header">
       <div class="topbar shell">
         <a class="brand" href="#top" aria-label="<?= $t('brand_top') ?>">
           <span class="brand-wordmark">
@@ -319,6 +364,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           <a href="#sound">SOUND</a>
           <a href="#gallery">VIEWS</a>
           <a href="#guide">CONTROLS</a>
+          <a href="#goods">GOODS</a>
           <a href="#credits">CREDITS</a>
           <div class="language-switch" role="group" aria-label="<?= $t('change_language') ?>">
             <a class="language-link<?= $lang === 'ja' ? ' is-active' : '' ?>" href="?lang=ja" lang="ja" hreflang="ja" aria-label="<?= $t('language_japanese') ?>" <?= $lang === 'ja' ? 'aria-current="page"' : '' ?>>JP</a>
@@ -332,15 +378,14 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <main id="top">
       <div class="hero-outer">
       <section class="hero" aria-labelledby="hero-title">
-        <img class="hero-image" src="portal_assets/hero.webp" alt="<?= $t('hero_alt') ?>" fetchpriority="high">
-        <div class="hero-shade"></div>
-        <!-- Video appears 20 seconds after arrival; the original Hero remains beneath it. -->
+        <!-- Original artwork retained on disk: portal_assets/hero.webp (not loaded or displayed). -->
+        <!-- Play the finished Hero movie immediately; no still-image cycle. -->
         <div class="hero-cinema" aria-hidden="true">
           <video id="hero-cinema-video" class="hero-cinema-video"
-                 muted playsinline webkit-playsinline preload="metadata"
+                 autoplay loop muted playsinline webkit-playsinline preload="auto"
                  disablepictureinpicture controlslist="nodownload noremoteplayback"
                  aria-hidden="true">
-            <source src="portal_assets/RusTrata_Cinematic_Full_43s.mp4?v=no-bars-20261118" type="video/mp4">
+            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_Black_Gold_2027.mp4?v=20261206-refined-shadow" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261207-ios-level40" type="video/mp4">
           </video>
         </div>
         <div class="hero-layout shell">
@@ -357,6 +402,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           </div>
           <p class="hero-copy hero-copy-mincho"><?= $t('hero_line1') ?><br><?= $t('hero_line2') ?></p>
           </div>
+            <!-- The same login form moves to the phone entrance slot only on phones. -->
+            <span id="desktop-login-anchor" hidden></span>
             <aside class="login-panel hero-login" id="login" aria-label="ENTRANCE">
               <div class="login-top"><span>ENTRANCE</span><span class="login-symbol">✦</span></div>
               <h3>ACCESS THE RusTrata</h3>
@@ -375,6 +422,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       </section>
       <div class="release-announcement" aria-label="Coming in Spring 2027">Coming in Spring 2027</div>
     </div><!-- /.hero-outer: centred FHD stage -->
+      <div class="phone-entrance-slot" id="phone-entrance-slot" hidden></div>
       <section class="story shell section" id="story">
         <div class="story-overline-row">
           <span class="overline">01 — ABOUT</span>
@@ -534,11 +582,64 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         </div>
         </div>
       </section>
-      <!-- 05: Production credits, in the requested order and spelling. -->
+
+      <section class="goods-section section" id="goods" aria-labelledby="goods-heading">
+        <div class="shell goods-inner">
+          <div class="goods-overline-row">
+            <span class="overline">05 — GOODS</span>
+          </div>
+          <div class="section-top goods-section-top">
+            <div>
+              <h2 id="goods-heading"><?= $t('goods_heading1') ?><?= $lang === 'en' ? ' ' : '' ?><em><?= $t('goods_heading2') ?></em></h2>
+            </div>
+            <p><?= $t('goods_intro1') ?></p>
+          </div>
+          <div class="goods-panel" aria-label="<?= $t('goods_section_aria') ?>">
+            <div class="goods-grid">
+              <article class="goods-card">
+                <figure class="goods-card-image">
+                  <a class="goods-image-trigger" href="portal_assets/goods_keychain.png" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
+                    <img loading="lazy" src="portal_assets/goods_keychain.png" alt="<?= $t('goods_keychain_alt') ?>">
+                    <span class="goods-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg><?= $t('goods_zoom') ?></span>
+                  </a>
+                </figure>
+                <div class="goods-card-copy">
+                  <span class="goods-label"><?= $t('goods_image_label') ?></span>
+                  <h3><?= $t('goods_card1_title') ?></h3>
+                  <span class="goods-label goods-label-description"><?= $t('goods_description_label') ?></span>
+                  <p class="goods-price"><?= $t('goods_price') ?></p>
+                  <p><?= $t('goods_card1_desc') ?></p>
+                </div>
+              </article>
+              <article class="goods-card">
+                <figure class="goods-card-image">
+                  <a class="goods-image-trigger" href="portal_assets/goods_acrylic_stand.png" aria-haspopup="dialog" aria-label="<?= $t('goods_stand_alt') ?> — <?= $t('goods_zoom') ?>">
+                    <img loading="lazy" src="portal_assets/goods_acrylic_stand.png" alt="<?= $t('goods_stand_alt') ?>">
+                    <span class="goods-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg><?= $t('goods_zoom') ?></span>
+                  </a>
+                </figure>
+                <div class="goods-card-copy">
+                  <span class="goods-label"><?= $t('goods_image_label') ?></span>
+                  <h3><?= $t('goods_card2_title') ?></h3>
+                  <span class="goods-label goods-label-description"><?= $t('goods_description_label') ?></span>
+                  <p class="goods-price"><?= $t('goods_price') ?></p>
+                  <p><?= $t('goods_card2_desc') ?></p>
+                </div>
+              </article>
+            </div>
+            <div class="goods-sales">
+              <span class="goods-sales-label"><?= $t('goods_sales_label') ?></span>
+              <p><?= $t('goods_sales_text') ?></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06: Production credits, in the requested order and spelling. -->
       <section class="credits-section section" id="credits" aria-labelledby="credits-heading">
         <div class="shell">
           <div class="credits-header">
-            <span class="overline">05 — CREDITS</span>
+            <span class="overline">06 — CREDITS</span>
           </div>
           <div class="credits-layout">
             <div class="credits-intro">
@@ -571,6 +672,62 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         </div>
       </section>
     </main>
+    <dialog id="goods-image-dialog" class="goods-image-dialog" aria-label="<?= $t('goods_dialog_title') ?>">
+      <div class="goods-dialog-content">
+        <button type="button" class="goods-dialog-close" aria-label="<?= $t('goods_close') ?>" autofocus>×</button>
+        <img class="goods-dialog-image" alt="">
+      </div>
+    </dialog>
+    <script>
+      (() => {
+        const dialog = document.getElementById('goods-image-dialog');
+        if (!dialog || typeof dialog.showModal !== 'function') return;
+        const image = dialog.querySelector('.goods-dialog-image');
+        const close = dialog.querySelector('.goods-dialog-close');
+        let opener = null;
+        let scrollPosition = null;
+        const root = document.documentElement;
+        function lockPage() {
+          scrollPosition = { x: window.scrollX, y: window.scrollY };
+          root.style.setProperty('--goods-scroll-top', `${-scrollPosition.y}px`);
+          root.classList.add('goods-dialog-open');
+        }
+        function unlockPage() {
+          if (!scrollPosition) return;
+          const saved = scrollPosition;
+          scrollPosition = null;
+          root.classList.remove('goods-dialog-open');
+          root.style.removeProperty('--goods-scroll-top');
+          window.scrollTo({left:saved.x, top:saved.y, behavior:'instant'});
+        }
+        function blockScroll(event) { if (dialog.open) event.preventDefault(); }
+        document.addEventListener('wheel', blockScroll, {passive:false, capture:true});
+        document.addEventListener('touchmove', blockScroll, {passive:false, capture:true});
+        document.addEventListener('keydown', event => {
+          if (dialog.open && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key) && !(event.key === ' ' && event.target === close)) event.preventDefault();
+        }, true);
+        document.querySelectorAll('#goods .goods-image-trigger').forEach(link => {
+          link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            opener = link;
+            image.src = link.href;
+            image.alt = link.querySelector('img').alt;
+            lockPage();
+            try { dialog.showModal(); } catch (error) { unlockPage(); return; }
+          });
+        });
+        close.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', event => {
+          if (event.target === dialog) dialog.close();
+        });
+        dialog.addEventListener('close', () => {
+          unlockPage();
+          image.removeAttribute('src');
+          if (opener) opener.focus({preventScroll:true});
+        });
+      })();
+    </script>
     <footer class="footer shell">
       <a class="brand footer-brand" href="#top" aria-label="RusTrata — TOPへ戻る">
         <span class="brand-wordmark">
@@ -646,7 +803,18 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
 
         // Closing on section selection keeps the chosen destination visible.
         nav.addEventListener('click', (event) => {
-          if (event.target.closest('a')) setMenuOpen(false);
+          const link = event.target.closest('a');
+          if (!link) return;
+          setMenuOpen(false);
+          if (link.getAttribute('href') === '#goods' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            const goods = document.getElementById('goods');
+            if (!goods) return;
+            try { if (location.hash !== '#goods') history.pushState(null, '', '#goods'); } catch (_) {}
+            // Use one physical offset: the actual fixed-header bottom (includes CSS zoom).
+            const target = window.scrollY + goods.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+            window.scrollTo({top:Math.max(0,target), behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+          }
         });
         document.addEventListener('click', (event) => {
           if (!header.contains(event.target)) setMenuOpen(false);
@@ -788,7 +956,29 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         }
       })();
     </script>
+    <script>
+      (() => {
+        const goods = document.getElementById('goods');
+        const header = document.getElementById('site-header');
+        if (!goods || !header) return;
+        let pending = false;
+        function fitGoods() {
+          pending = false;
+          const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+          const viewport = window.visualViewport?.height || window.innerHeight;
+          const available = Math.max(0, (viewport - header.getBoundingClientRect().height) / zoom);
+          goods.style.setProperty('--goods-available', `${available}px`);
+        }
+        function schedule() { if (!pending) { pending = true; requestAnimationFrame(fitGoods); } }
+        fitGoods();
+        window.addEventListener('resize', schedule, {passive:true});
+        window.addEventListener('orientationchange', schedule, {passive:true});
+        window.visualViewport?.addEventListener('resize', schedule, {passive:true});
+        if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(header);
+        document.fonts?.ready.then(schedule);
+      })();
+    </script>
     <script defer src="portal_hourglass.js?v=mass-balance-20261115c"></script>
-    <script defer src="hero_cinema.js?v=hero-cinema-no-bars-mobile-align-20261118"></script>
+    <script defer src="hero_cinema.js?v=hero-portrait-20261207-iosfix"></script>
   </body>
 </html>

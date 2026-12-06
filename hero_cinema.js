@@ -1,123 +1,86 @@
-/* RusTrata | Hero image -> cinematic video -> Hero image.
-   Page load: 20 s of original Hero, then play the entire supplied video once.
-   Movie ended: transition back to the unfiltered original Hero, keep it for
-   another 20 s and repeat. Audio stays muted for standards-compliant autoplay.
-   Do not add loop to the video element: its ended event controls the cycle. */
+/* RusTrata 2026-12-06 — autoplay movie + scroll-aware header. */
 (() => {
   'use strict';
-  const hero = document.querySelector('.hero-outer > .hero');
   const video = document.getElementById('hero-cinema-video');
-  const image = hero?.querySelector('.hero-image');
-  const layer = hero?.querySelector('.hero-cinema');
-  if (!hero || !video || !image || !layer) return;
-
-  // Match the exact portrait/landscape Hero image rectangle on touch devices.
-  // The original image's CSS positions it near the top of the entire Hero,
-  // while the login card increases the section's overall height.
-  const touchStage = window.matchMedia('(pointer: coarse) and (max-width: 1000px)');
-  function alignMovieWithHeroImage() {
-    if (!touchStage.matches) {
-      layer.style.removeProperty('top');
-      layer.style.removeProperty('left');
-      layer.style.removeProperty('right');
-      layer.style.removeProperty('bottom');
-      layer.style.removeProperty('width');
-      layer.style.removeProperty('height');
-      return;
+  const header = document.getElementById('site-header');
+  const about = document.getElementById('story');
+  const root = document.documentElement;
+  const phoneQuery = matchMedia('(pointer: coarse) and (max-width: 820px) and (orientation: portrait), (pointer: coarse) and (max-width: 1000px) and (max-height: 650px) and (orientation: landscape)');
+  const portraitQuery = matchMedia('(orientation: portrait)');
+  const slot = document.getElementById('phone-entrance-slot');
+  const login = document.getElementById('login');
+  const anchor = document.getElementById('desktop-login-anchor');
+  const source = video?.querySelector('source[data-portrait-src]');
+  function isPhone() { return !root.classList.contains('rustrata-tablet-pc') && (root.classList.contains('rustrata-phone') || phoneQuery.matches); }
+  function syncPhone() {
+    const phone = isPhone();
+    root.classList.toggle('rustrata-phone-video', phone);
+    if (slot && login && anchor) {
+      if (phone && login.parentNode !== slot) { slot.hidden = false; slot.append(login); }
+      if (!phone && login.parentNode === slot) { anchor.after(login); slot.hidden = true; }
     }
-    const heroRect = hero.getBoundingClientRect();
-    const imageRect = image.getBoundingClientRect();
-    // Bounding boxes include page-scale transforms. Convert to the section's
-    // own CSS coordinate system, including the 1920px-based tablet scaling.
-    const scaleX = heroRect.width / (hero.offsetWidth || heroRect.width || 1);
-    const scaleY = heroRect.height / (hero.offsetHeight || heroRect.height || 1);
-    layer.style.left = `${(imageRect.left - heroRect.left) / scaleX}px`;
-    layer.style.top = `${(imageRect.top - heroRect.top) / scaleY}px`;
-    layer.style.width = `${imageRect.width / scaleX}px`;
-    layer.style.height = `${imageRect.height / scaleY}px`;
-    layer.style.right = 'auto';
-    layer.style.bottom = 'auto';
-  }
-  alignMovieWithHeroImage();
-  window.addEventListener('resize', alignMovieWithHeroImage, {passive:true});
-  window.addEventListener('orientationchange', alignMovieWithHeroImage, {passive:true});
-  if (window.ResizeObserver) {
-    const movieObserver = new ResizeObserver(alignMovieWithHeroImage);
-    movieObserver.observe(hero);
-    movieObserver.observe(image);
-  }
-  image.addEventListener('load', alignMovieWithHeroImage, {once:true});
-
-  const STILL_DURATION_MS = 20000;
-  const FADE_DURATION_MS = 720;
-  const START_WATCHDOG_MS = 12000;
-  let nextTimer = null;
-  let fadeTimer = null;
-  let watchdog = null;
-  let phase = 'image';
-
-  function clearTimers() {
-    if (nextTimer !== null) { clearTimeout(nextTimer); nextTimer = null; }
-    if (fadeTimer !== null) { clearTimeout(fadeTimer); fadeTimer = null; }
-    if (watchdog !== null) { clearTimeout(watchdog); watchdog = null; }
-  }
-  function scheduleNext() {
-    phase = 'image';
-    nextTimer = setTimeout(beginMovie, STILL_DURATION_MS);
-  }
-  function restoreHero() {
-    if (phase === 'image' || phase === 'returning') return;
-    clearTimers();
-    phase = 'returning';
-    hero.classList.remove('hero-cinema-active');
-    video.pause();
-    fadeTimer = setTimeout(() => {
-      fadeTimer = null;
-      try { video.currentTime = 0; } catch (_) { /* not yet seekable */ }
-      scheduleNext();
-    }, FADE_DURATION_MS);
-  }
-  function revealMovie() {
-    if (phase !== 'starting') return;
-    if (watchdog !== null) { clearTimeout(watchdog); watchdog = null; }
-    phase = 'playing';
-    alignMovieWithHeroImage();
-    hero.classList.add('hero-cinema-active');
-  }
-  function beginMovie() {
-    nextTimer = null;
-    if (phase !== 'image') return;
-    phase = 'starting';
-    // Autoplay with sound is blocked by modern browsers; keep it muted.
-    video.muted = true;
-    video.playsInline = true;
-    try { video.currentTime = 0; } catch (_) { /* not seekable until loaded */ }
-    watchdog = setTimeout(() => {
-      if (phase === 'starting') restoreHero();
-    }, START_WATCHDOG_MS);
-    try {
-      const playback = video.play();
-      if (playback && typeof playback.catch === 'function') {
-        playback.catch(() => {
-          // If the browser disallows autoplay or there is a network failure,
-          // show the original Hero and retry after the next still interval.
-          if (phase === 'starting') restoreHero();
-        });
-      }
-    } catch (_) {
-      restoreHero();
+    if (!source || !video) return;
+    const next = phone ? source.dataset.portraitSrc : source.dataset.desktopSrc;
+    if (video.getAttribute('src') !== next) {
+      const previous = video.currentTime || 0;
+      video.src = next;
+      if (previous > 0) video.addEventListener('loadedmetadata', () => { if (video.getAttribute('src') === next) video.currentTime = Math.min(previous, Math.max(0,video.duration-.05)); }, {once:true});
+      video.load();
+      startMovie();
     }
   }
-  video.addEventListener('playing', revealMovie);
-  video.addEventListener('ended', restoreHero);
-  video.addEventListener('error', restoreHero);
-
-  // The timer starts when the site script initializes, not when the video
-  // downloads or finishes buffering. The film only becomes visible once ready.
-  scheduleNext();
-
-  // Development-only hooks for screenshot/timing verification.
-  if (new URLSearchParams(location.search).has('hero_cinema_debug')) {
-    window.__rustrataHeroCinemaTest = { beginMovie, restoreHero, getPhase: () => phase };
+  function updateTitleFit() { if (video) video.classList.toggle('is-phone-title', isPhone() && video.currentTime >= 34.25); }
+  if (video) { video.muted = true; video.defaultMuted = true; video.loop = true; }
+  syncPhone();
+  updateTitleFit();
+  for (const query of [phoneQuery, portraitQuery]) {
+    if (query.addEventListener) query.addEventListener('change', () => {syncPhone(); updateTitleFit();});
+    else query.addListener(() => {syncPhone(); updateTitleFit();});
   }
+  video?.addEventListener('timeupdate', updateTitleFit);
+  video?.addEventListener('seeked', updateTitleFit);
+  if (header && about) {
+    let pending = false;
+    function updateHeader() {
+      pending = false;
+      // Bounding rectangles include CSS zoom on compact desktop/tablets.
+      const boundary = header.getBoundingClientRect().bottom;
+      header.classList.toggle('is-hero-transparent',
+        (isPhone() && slot && !slot.hidden ? slot : about).getBoundingClientRect().top > boundary + 1);
+    }
+    function schedule() {
+      if (!pending) { pending = true; requestAnimationFrame(updateHeader); }
+    }
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule, {passive: true});
+    window.addEventListener('orientationchange', schedule, {passive: true});
+    window.addEventListener('pageshow', schedule);
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(schedule);
+      observer.observe(header);
+      observer.observe(document.querySelector('.hero-outer'));
+      if (slot) observer.observe(slot);
+    }
+    updateHeader();
+  }
+  if (!video) return;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  function startMovie() {
+    const promise = video.play();
+    if (promise) promise.catch(error => { console.warn('RusTrata HERO playback:', error.name, error.message); });
+  }
+  startMovie();
+  // Some browsers refuse autoplay even muted, so retry on the next genuine
+  // interaction. Do not intercept clicks, forms, or navigation.
+  function retryOnInteraction() { if (video.paused) startMovie(); }
+  document.addEventListener('pointerdown', retryOnInteraction, {passive:true});
+  document.addEventListener('touchend', retryOnInteraction, {passive:true});
+  document.addEventListener('click', retryOnInteraction, {passive:true});
+  document.addEventListener('keydown', retryOnInteraction);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && video.paused) startMovie();
+  });
+  window.addEventListener('pageshow', retryOnInteraction);
 })();

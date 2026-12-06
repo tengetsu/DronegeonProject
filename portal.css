@@ -1601,7 +1601,7 @@ html {
   scroll-padding-top: calc(var(--site-header-height) + 18px);
 }
 [id="top"], [id="story"], [id="sound"], [id="gallery"],
-[id="guide"], [id="credits"], [id="login"] {
+[id="guide"], [id="goods"], [id="credits"], [id="login"] {
   scroll-margin-top: calc(var(--site-header-height) + 18px);
 }
 body { padding-top: var(--site-header-height); }
@@ -5018,6 +5018,7 @@ html[lang="en"] .hero-copy.hero-copy-mincho {
 .sound-overline-row > .overline,
 .gallery-overline-row > .overline,
 .controls-overline-row > .overline,
+.goods-overline-row > .overline,
 .credits-header > .overline {
   font-size: var(--rustrata-nav-label-size);
 }
@@ -5293,7 +5294,8 @@ html[lang="en"] .hero-copy.hero-copy-mincho {
   margin-bottom: var(--abyss-about-sound-gap);
 }
 .credits-header > .overline,
-.controls-overline-row > .overline {
+.controls-overline-row > .overline,
+.goods-overline-row > .overline {
   font-family: Cinzel, serif;
   font-weight: 500;
   letter-spacing: .18em;
@@ -6201,6 +6203,7 @@ html[lang="en"] .credits-section .credits-thanks p {
   .sound-overline-row > .overline,
   .gallery-overline-row > .overline,
   .controls-overline-row > .overline,
+  .goods-overline-row > .overline,
   .credits-header > .overline {
     font-size: calc(16 * var(--abyss-desktop-px));
   }
@@ -6558,74 +6561,542 @@ html[lang="ja"] .credits-section .credits-director-bio {
 }
 
 
-/* 2026-11-18 | Hero cinematic feature (20-second image/video alternation)
-   The original Hero artwork is preserved below the cinematic layer. This
-   layer never participates in the responsive grid, desktop zoom or scrolling.
-   The 20:9 film has its baked-in black bands removed. object-fit: cover
-   fills the stage without deforming video pixels (cropping at the edges). */
-.hero-outer > .hero { isolation: isolate; }
+/* 2026-12-06 | Immediate, video-only Hero. Keep the original artwork on disk.
+   Reserve the existing header space INSIDE the Hero rather than above it,
+   so the movie extends behind the transparent fixed navigation. Existing
+   section heights, desktop scaling, and login grid remain unchanged. */
+body { padding-top: 0; }
+.hero-outer > .hero {
+  isolation: isolate;
+  background: #000;
+  box-sizing: border-box;
+  padding-top: var(--site-header-height);
+  height: auto !important;
+  min-height: 0 !important;
+}
 .hero-outer > .hero .hero-cinema {
   position: absolute;
   inset: 0;
   z-index: 0;
-  display: block;
-  box-sizing: border-box;
   overflow: hidden;
-  background: #050407;
-  opacity: 0;
-  visibility: hidden;
+  background: #000;
   pointer-events: none;
-  transition: opacity .72s ease-in-out, visibility 0s linear .72s;
-}
-.hero-outer > .hero.hero-cinema-active .hero-cinema {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity .72s ease-in-out, visibility 0s;
 }
 .hero-outer > .hero .hero-cinema-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: none;
+  max-height: none;
   display: block;
-  position: absolute;
-  inset: 0;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
-  aspect-ratio: auto;
-  transform: none;
-  /* Soft cinema grade: darker highlights, restrained saturation and contrast. */
-  filter: brightness(.76) contrast(1.10) saturate(.82);
+  /* The supplied movie is already graded; keep its original gold title. */
+  filter: none;
 }
-/* The grading and vignette live only in the movie layer and disappear
-   automatically when the original Hero returns. */
-.hero-outer > .hero .hero-cinema::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 45%, transparent 39%, rgba(3,2,7,.38) 100%),
-    linear-gradient(180deg, rgba(4,3,6,.17), transparent 21%, transparent 76%, rgba(4,3,6,.25));
-}
-/* Preserve the site's original wordmark and login form over the movie. */
 .hero-outer > .hero .hero-layout { position: relative; z-index: 1; }
+.site-header {
+  transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.site-header.is-hero-transparent {
+  background: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-header.is-hero-transparent .brand,
+.site-header.is-hero-transparent .site-navigation > a {
+  text-shadow: 0 1px 6px rgba(0,0,0,.85);
+}
+/* Desktop / tablet: centre the wordmark (including its baked subtitle) and
+   introductory copy vertically as a group. Leave the login column alone. */
+@media (pointer: fine), (min-width: 1001px) and (pointer: coarse) {
+  .hero-outer .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: calc(28 * var(--abyss-desktop-px));
+  }
+  .hero-outer .hero-title-lockup,
+  .hero-outer .hero-copy.hero-copy-mincho {
+    position: static;
+    margin: 0;
+  }
+}
+/* Phone portrait: retain header-only branding. Show all of the 16:9 film,
+   including the release title, at the top instead of cropping it to portrait. */
+@media (max-width: 820px) and (pointer: coarse) and (orientation: portrait) {
+  .hero-outer > .hero .hero-cinema { bottom: auto; height: 56.25vw; }
+  .hero-outer > .hero .hero-cinema-video { object-position: center top; }
+  .hero-outer .hero-inner {
+    padding-top: max(0px, calc(56.25vw - var(--site-header-height) - 4px));
+  }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 650px) and (max-width: 1000px) {
+  .hero-outer .hero-inner { transform: none; align-self: center; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .hero-outer > .hero .hero-cinema,
-  .hero-outer > .hero.hero-cinema-active .hero-cinema { transition-duration: 0s; }
+  .site-header { transition: none; }
 }
 
-/* 2026-11-18 | Match movie positioning to the original Hero artwork on
-   phones. JS sets the movie layer's CSS box to the real image rectangle
-   (after media rules / resize) instead of centering it across the taller
-   Hero + ENTRANCE section. Desktop keeps the original full-stage overlay. */
-@media (pointer: coarse) and (max-width: 1000px) {
-  .hero-outer > .hero .hero-cinema {
-    background: transparent;
+
+/* 2026-12-06 | HERO fits the visible PC viewport, including the restored release ribbon. */
+@media (pointer: fine) {
+  html:not(.rustrata-tablet-pc) .hero-outer {
+    --rustrata-hero-height: min(100svh, calc(min(100vw, 1920px) * 0.5625));
+    --rustrata-release-height: calc(62 * var(--abyss-desktop-px));
   }
-  .hero-outer > .hero .hero-cinema-video {
+  html.rustrata-compact-desktop .hero-outer {
+    --rustrata-hero-height: min(1080px, calc(100svh / var(--rustrata-compact-zoom, 1)));
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero {
+    aspect-ratio: auto;
+    height: var(--rustrata-hero-height) !important;
+    min-height: 0 !important;
+    max-height: var(--rustrata-hero-height);
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-layout.shell {
+    box-sizing: border-box;
+    height: max(0px, calc(var(--rustrata-hero-height) - var(--site-header-height) - var(--rustrata-release-height)));
+    min-height: 0;
+    align-items: center;
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
     object-fit: cover;
     object-position: center center;
   }
+  html:not(.rustrata-tablet-pc) .hero-outer .release-announcement {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    height: var(--rustrata-release-height);
+    margin: 0;
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-login {
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+}
+
+
+/* 2026-12-06 — HERO header becomes readable on hover + GOODS section added. */
+.site-header.is-hero-transparent.menu-open,
+.site-header.is-hero-transparent:has(:focus-visible) {
+  background: rgba(9, 9, 10, .94);
+  border-bottom-color: rgba(183, 152, 107, .25);
+  box-shadow: 0 6px 23px rgba(0,0,0,.33);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.goods-section {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 16% 18%, rgba(174, 134, 80, .08), transparent 42%),
+    radial-gradient(ellipse at 83% 24%, rgba(120, 88, 48, .08), transparent 35%),
+    linear-gradient(180deg, rgba(12, 12, 11, .98), rgba(10, 10, 10, .96));
+}
+.goods-inner { position: relative; }
+.goods-overline-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: calc(24 * var(--abyss-desktop-px));
+}
+.goods-section-top { margin-bottom: calc(30 * var(--abyss-desktop-px)); }
+.goods-panel {
+  border: 1px solid rgba(183, 152, 107, .18);
+  border-radius: calc(8 * var(--abyss-desktop-px));
+  background:
+    linear-gradient(180deg, rgba(8, 10, 10, .92), rgba(8, 10, 10, .84)),
+    radial-gradient(circle at 50% 0%, rgba(197, 157, 94, .06), transparent 38%);
+  padding: calc(30 * var(--abyss-desktop-px));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 20px 45px rgba(0,0,0,.22);
+}
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(26 * var(--abyss-desktop-px));
+  align-items: start;
+}
+.goods-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--abyss-desktop-px));
+}
+.goods-card-image {
+  margin: 0;
+  border: 1px solid rgba(183, 152, 107, .20);
+  background: rgba(7, 8, 8, .66);
+  overflow: hidden;
+  border-radius: calc(6 * var(--abyss-desktop-px));
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+.goods-card-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.goods-card-copy {
+  display: grid;
+  gap: calc(10 * var(--abyss-desktop-px));
+  justify-items: center;
+  text-align: center;
+}
+.goods-label,
+.goods-sales-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  color: #c3a775;
+  font: 700 calc(11 * var(--abyss-desktop-px)) / 1.2 'Noto Sans JP', sans-serif;
+  letter-spacing: .16em;
+}
+.goods-label::before,
+.goods-sales-label::before {
+  content: '■';
+  font-size: .85em;
+  color: #e0be84;
+}
+.goods-card-copy h3 {
+  margin: 0;
+  color: #efe4d0;
+  font: 700 calc(18 * var(--abyss-desktop-px)) / 1.45 'Noto Serif JP', 'Noto Serif', serif;
+  letter-spacing: .05em;
+}
+html[lang="en"] .goods-card-copy h3 { font-family: Cinzel, serif; letter-spacing: .08em; }
+.goods-card-copy p,
+.goods-sales p {
+  margin: 0;
+  color: #c9c0b3;
+  font-size: calc(13 * var(--abyss-desktop-px));
+  line-height: 1.9;
+}
+.goods-sales {
+  margin-top: calc(28 * var(--abyss-desktop-px));
+  padding-top: calc(24 * var(--abyss-desktop-px));
+  border-top: 1px solid rgba(183, 152, 107, .20);
+  display: grid;
+  gap: calc(10 * var(--abyss-desktop-px));
+  justify-items: center;
+  text-align: center;
+}
+@media (max-width: 820px) and (pointer: coarse) and (orientation: portrait) {
+  html:not(.rustrata-tablet-pc) .goods-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) and (pointer: coarse) {
+  .goods-overline-row { padding-bottom: 14px; }
+  .goods-section-top { margin-bottom: 18px; }
+  .goods-panel { padding: 16px 14px 18px; border-radius: 5px; }
+  .goods-grid { gap: 18px; }
+  .goods-card { gap: 12px; }
+  .goods-card-copy { justify-items: start; text-align: left; gap: 8px; }
+  .goods-card-copy h3 { font-size: 17px; line-height: 1.55; }
+  .goods-card-copy p, .goods-sales p { font-size: 12px; line-height: 1.75; }
+  .goods-sales { margin-top: 18px; padding-top: 16px; justify-items: start; text-align: left; }
+}
+
+@media (hover: hover) {
+  .site-header.is-hero-transparent:hover {
+    background: rgba(9,9,10,.94);
+    border-bottom-color: rgba(183,152,107,.25);
+    box-shadow: 0 6px 23px rgba(0,0,0,.33);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+.goods-section { --goods-unit: var(--abyss-desktop-px, 1px); }
+.goods-overline-row { border-bottom: 1px solid #3b352c; margin-bottom: calc(18 * var(--goods-unit)); }
+.goods-section-top { align-items: center; }
+.goods-section-top h2 { margin: 0; }
+html[lang="ja"] .goods-section-top h2 { font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", "MS PMincho", serif; font-weight: 600; }
+.goods-section-top > p { color: var(--gold-bright); text-align: right; font-weight: 600; }
+.goods-card-image { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: 0; }
+.goods-card-image img { width: 100%; height: 100%; object-fit: contain; }
+.goods-card-copy { gap: calc(5 * var(--goods-unit)); }
+.goods-card-copy .goods-price { color: #d6bd94; }
+.goods-label-description, .goods-card-copy > .goods-label:first-child { display: none; }
+.goods-sales { margin-top: auto; }
+@media (pointer: fine), (min-width: 1001px) and (pointer: coarse) {
+  #goods.section { box-sizing: border-box; min-height: var(--abyss-desktop-section-height); padding-block: calc(56 * var(--goods-unit)); display: flex; flex-direction: column; }
+  #goods .goods-inner { flex: 1; display: flex; flex-direction: column; }
+  #goods .goods-section-top h2 { font-size: calc(44 * var(--goods-unit)); }
+  #goods .goods-section-top > p { font-size: calc(22 * var(--goods-unit)); }
+  #goods .goods-panel { flex: 1; display: flex; flex-direction: column; gap: calc(20 * var(--goods-unit)); padding: calc(24 * var(--goods-unit)); }
+  #goods .goods-card-image { height: min(calc(430 * var(--goods-unit)), calc(var(--abyss-desktop-section-height) * .46)); aspect-ratio: auto; }
+  #goods .goods-card-image img { min-height: 0; }
+  #goods .goods-card-copy p { font-size: calc(16 * var(--goods-unit)); }
+  #goods .goods-sales p { font-size: calc(18 * var(--goods-unit)); }
+}
+html.rustrata-tablet-pc #goods.section { min-height: var(--abyss-desktop-section-height); }
+@media (pointer: coarse) and (max-width: 1000px) {
+  html:not(.rustrata-tablet-pc) #goods { --abyss-desktop-px: 1px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-sales { margin-top: 18px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card-image { height: auto; }
+}
+
+/* 2026-12-06 | GOODS v2: aligned 4:3 image frames and image lightbox. */
+#goods .goods-card {
+  --goods-image-width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+#goods .goods-card-image {
+  width: var(--goods-image-width);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  display: block;
+  background: #151411;
+}
+#goods .goods-image-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+#goods .goods-image-trigger img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+#goods .goods-image-trigger:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -3px; }
+.goods-zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: #f0dfc4;
+  background: rgba(9,9,10,.85);
+  border: 1px solid rgba(183,152,107,.6);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#goods .goods-image-trigger:hover .goods-zoom-hint,
+#goods .goods-image-trigger:focus-visible .goods-zoom-hint { opacity: 1; }
+@media (hover: none) { .goods-zoom-hint { opacity: 1; } }
+#goods .goods-card-copy {
+  width: var(--goods-image-width);
+  justify-items: start;
+  text-align: left;
+}
+#goods .goods-card-copy > * { min-width: 0; }
+@media (pointer: fine), (min-width: 1001px) and (pointer: coarse) {
+  #goods .goods-card {
+    --goods-image-width: min(100%, calc(573.3333 * var(--goods-unit)), calc(var(--abyss-desktop-section-height) * .6133333));
+  }
+}
+.goods-image-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  max-width: 94vw;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid rgba(183,152,107,.55);
+  border-radius: 3px;
+  background: #0b0c0b;
+  color: #eee4d0;
+  overflow: visible;
+  box-shadow: 0 16px 80px rgba(0,0,0,.65);
+}
+.goods-image-dialog::backdrop { background: rgba(0,0,0,.88); }
+.goods-dialog-content { position: relative; }
+.goods-dialog-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(94vw - 2px);
+  max-height: calc(92vh - 2px);
+  max-height: calc(92dvh - 2px);
+  object-fit: contain;
+}
+.goods-dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(183,152,107,.8);
+  border-radius: 3px;
+  background: rgba(9,9,10,.9);
+  color: #f3e7d3;
+  font: 400 30px/1 sans-serif;
+}
+.goods-dialog-close:hover, .goods-dialog-close:focus-visible { background: #392d20; outline: 2px solid var(--gold-bright); }
+html.rustrata-compact-desktop .goods-image-dialog { zoom: calc(1 / var(--rustrata-compact-zoom, 1)); }
+@media (prefers-reduced-motion: reduce) { .goods-zoom-hint { transition: none; } }
+
+
+/* 2026-12-06 | GOODS v3: lock the document during image viewing, and fit the
+   goods stage to the visible viewport below the fixed header. */
+body { caret-color: transparent; }
+body #username, body #password { caret-color: auto; }
+html.goods-dialog-open, html.goods-dialog-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  scroll-behavior: auto !important;
+}
+.goods-image-dialog, .goods-dialog-content { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+.goods-dialog-image { user-select: none; -webkit-user-drag: none; }
+@media (pointer: coarse) {
+  html.goods-dialog-open body { position: fixed; top: var(--goods-scroll-top, 0px); left: 0; right: 0; width: 100%; }
+}
+#goods { scroll-margin-top: 0; }
+#goods.section { --goods-available: calc(100dvh - var(--site-header-height)); }
+@media (pointer: fine), (min-width: 1001px) and (pointer: coarse) {
+  #goods.section {
+    --goods-unit: min(var(--abyss-desktop-px, 1px), calc(var(--goods-available) / 880));
+    min-height: var(--goods-available);
+    padding-block: calc(26 * var(--goods-unit));
+  }
+  html.rustrata-tablet-pc #goods.section { min-height: var(--abyss-desktop-section-height); --goods-unit: min(var(--abyss-desktop-px, 1px), calc(var(--abyss-desktop-section-height) / 880)); }
+  #goods .goods-overline-row { padding-bottom: calc(12 * var(--goods-unit)); margin-bottom: calc(12 * var(--goods-unit)); }
+  #goods .goods-section-top { margin-bottom: calc(18 * var(--goods-unit)); }
+  #goods .goods-panel { padding: calc(18 * var(--goods-unit)); gap: calc(12 * var(--goods-unit)); }
+  #goods .goods-card { --goods-image-width: min(100%, calc(540 * var(--goods-unit))); gap: calc(10 * var(--goods-unit)); }
+  #goods .goods-card-copy h3 { font-size: calc(18 * var(--goods-unit)); }
+  #goods .goods-card-copy p { line-height: 1.65; }
+  #goods .goods-sales { padding-top: calc(12 * var(--goods-unit)); gap: calc(5 * var(--goods-unit)); }
+}
+/* Phones: full-bleed video within the dynamic visible viewport. The release
+   strip sits at the lower safe area, not underneath the browser toolbar. */
+@media (pointer: coarse) and (max-width: 820px) and (orientation: portrait),
+       (pointer: coarse) and (max-width: 1000px) and (max-height: 650px) and (orientation: landscape) {
+  html:not(.rustrata-tablet-pc) .hero-outer { --phone-release-height: calc(44px + env(safe-area-inset-bottom, 0px)); }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero {
+    height: 100vh !important; height: 100dvh !important; min-height: 0 !important;
+    max-height: none; padding-bottom: var(--phone-release-height);
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema { inset: 0; height: 100%; }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video { object-fit: cover; object-position: 38% center; }
+  html:not(.rustrata-tablet-pc) .hero-outer .release-announcement {
+    position: absolute; inset: auto 0 0; transform: none; margin: 0;
+    height: var(--phone-release-height); min-height: 0; padding: 4px 8px env(safe-area-inset-bottom, 0px);
+    font-size: clamp(20px, 5.5vw, 27px); z-index: 3;
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-layout.shell {
+    height: 100%; min-height: 0; max-height: none; padding-block: 6px 8px;
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-inner { padding: 0; min-height: 0; transform: none; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-copy.hero-copy-mincho { margin: 0; text-shadow: 0 2px 5px #000, 0 0 12px #000; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-login { min-height: 0; max-height: 100%; overflow-y: auto; background: rgba(12,12,11,.70); }
+  html:not(.rustrata-tablet-pc) #goods.section { padding-block: 14px; min-height: var(--goods-available); }
+  html:not(.rustrata-tablet-pc) #goods .goods-overline-row { padding-bottom: 8px; margin-bottom: 8px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-section-top { margin-bottom: 10px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-section-top h2 { font-size: clamp(19px, 5.2vw, 26px); }
+  html:not(.rustrata-tablet-pc) #goods .goods-section-top > p { font-size: 13px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-panel { padding: 10px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-grid { gap: 12px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card { gap: 8px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card-copy { width: 100%; gap: 3px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card-copy h3 { font-size: 14px; line-height: 1.4; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card-copy p { font-size: 12px; line-height: 1.5; }
+  html:not(.rustrata-tablet-pc) #goods .goods-sales { margin-top: 10px; padding-top: 8px; gap: 3px; text-align: center; justify-items: center; }
+  html:not(.rustrata-tablet-pc) #goods .goods-sales p { font-size: 12px; }
+}
+@media (pointer: coarse) and (max-width: 820px) and (orientation: portrait) {
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-layout.shell { display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; gap: 10px; align-items: end; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-login { grid-row: 1; align-self: end; margin: 0 auto; padding: clamp(12px, 3vw, 18px); }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-inner { grid-row: 2; align-self: end; width: 100%; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-copy.hero-copy-mincho { font-size: clamp(13px, 4vw, 17px); line-height: 1.5; }
+  html:not(.rustrata-tablet-pc) #goods .goods-grid { grid-template-columns: 1fr; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: start; }
+}
+@media (pointer: coarse) and (max-width: 1000px) and (max-height: 650px) and (orientation: landscape) {
+  html:not(.rustrata-tablet-pc) .hero-outer { --phone-release-height: calc(30px + env(safe-area-inset-bottom, 0px)); }
+  html:not(.rustrata-tablet-pc) .hero-outer .release-announcement { font-size: 21px; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-inner { align-self: end; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-login { align-self: center; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-cinema-video { object-position: center; }
+  html:not(.rustrata-tablet-pc) #goods.section { padding-block: 8px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-section-top { margin-bottom: 6px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-panel { padding: 8px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html:not(.rustrata-tablet-pc) #goods .goods-card { display: grid; grid-template-columns: minmax(0,43%) minmax(0,1fr); align-items: start; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card-copy h3 { font-size: 12px; }
+  html:not(.rustrata-tablet-pc) #goods .goods-card-copy p { font-size: 11px; line-height: 1.35; }
+}
+
+
+/* GOODS v4 — separate phone entrance from the uninterrupted film stage. */
+.phone-entrance-slot[hidden] { display: none !important; }
+@media (pointer: coarse) and (max-width: 820px) and (orientation: portrait),
+       (pointer: coarse) and (max-width: 1000px) and (max-height: 650px) and (orientation: landscape) {
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-layout.shell {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    height: 100%; min-height: 0; max-height: none; gap: 0; padding: 0 0 10px;
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-inner {
+    position: static; width: 100%; min-height: 0; height: auto; padding: 0; margin: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transform: none;
+  }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-title-lockup { display: none !important; }
+  html:not(.rustrata-tablet-pc) .hero-outer .hero-copy.hero-copy-mincho { position: static; text-align: center; margin: 0; width: 100%; max-width: 100%; }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video { object-position: center center; }
+  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video.is-phone-title { object-fit: contain; }
+  html:not(.rustrata-tablet-pc) .phone-entrance-slot:not([hidden]) {
+    display: flex; justify-content: center; align-items: center; box-sizing: border-box;
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px));
+    background: #0b0c0b; border-bottom: 1px solid rgba(183,152,107,.25);
+  }
+  html:not(.rustrata-tablet-pc) .phone-entrance-slot .hero-login {
+    position: static; transform: none; margin: 0 auto; width: min(100%, 460px); max-width: 100%;
+    height: auto; min-height: 0; max-height: none; overflow: visible;
+    padding: clamp(16px,4vw,24px); background: rgba(12,12,11,.93);
+  }
+  html:not(.rustrata-tablet-pc) .phone-entrance-slot .hero-login input { font-size: 16px; min-height: 44px; }
+  html:not(.rustrata-tablet-pc) .phone-entrance-slot .hero-login button[type="submit"] { min-height: 44px; }
+  html:not(.rustrata-tablet-pc) .phone-entrance-slot .hero-login h3 { font-size: clamp(19px,5vw,24px); }
+  html:not(.rustrata-tablet-pc) .phone-entrance-slot .hero-login .login-note { font-size: 12px; }
+}
+
+/* 2026-12-07 | V5: phone video in both orientations, vertical product cards,
+   and natural Japanese line breaking in the director biography. */
+html.rustrata-phone-video #goods .goods-card {
+  display: flex; flex-direction: column; align-items: stretch;
+  --goods-image-width: 100%; gap: 10px;
+}
+html.rustrata-phone-video #goods .goods-card-image {
+  width: 100%; height: auto; aspect-ratio: 4 / 3;
+}
+html.rustrata-phone-video #goods .goods-card-copy {
+  width: 100%; text-align: left; justify-items: start;
+}
+html.rustrata-phone-video #goods .goods-grid { align-items: start; }
+html.rustrata-phone-video #goods.section { height: auto; max-height: none; overflow: visible; }
+html.rustrata-phone-video[lang="ja"] .credits-section .credits-director-bio {
+  white-space: normal; word-break: normal; overflow-wrap: break-word; line-break: strict;
+}
+@media (orientation: portrait) {
+  html.rustrata-phone-video #goods .goods-grid { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  html.rustrata-phone-video .hero-outer > .hero .hero-cinema-video { object-fit: cover; object-position: center; }
+  html.rustrata-phone-video .hero-outer > .hero .hero-cinema-video.is-phone-title { object-fit: contain; }
+}
+@media (orientation: landscape) {
+  html.rustrata-phone-video #goods .goods-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  html.rustrata-phone-video .hero-outer > .hero .hero-cinema-video { object-fit: contain; object-position: center; }
 }
