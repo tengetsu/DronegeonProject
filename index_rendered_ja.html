@@ -121,7 +121,7 @@
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="Rustrata // Dungeon Crawl。沈んだ聖域を探索するダークファンタジー・ダンジョンクローラー。">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=goods-20261207-v9">
+    <link rel="stylesheet" href="portal.css?v=goods-20261207-v11">
   </head>
   <body>
     <div class="ambient"></div>
@@ -557,6 +557,39 @@ RETRO MODEでは、1回のタップで1マス移動します。</p>
         const toggle = document.getElementById('mobile-menu-toggle');
         const nav = document.getElementById('site-navigation');
         const mobileBreakpoint = window.matchMedia('(max-width: 820px), (pointer: coarse) and (orientation: landscape) and (max-height: 600px) and (max-width: 1000px)');
+
+        // Use the rendered header edge, including its border and desktop zoom,
+        // for native anchor navigation. No extra offset or external shadow.
+        const root = document.documentElement;
+        const credits = document.getElementById('credits');
+        const footer = document.querySelector('footer.footer');
+        let edgeFrame = 0;
+        function syncHeaderEdge() {
+          edgeFrame = 0;
+          const edge = header.getBoundingClientRect().bottom;
+          root.style.setProperty('--rustrata-header-edge', `${edge}px`);
+          if (credits && footer && matchMedia('(pointer: fine)').matches &&
+              !root.classList.contains('rustrata-phone') && !root.classList.contains('rustrata-tablet-pc')) {
+            const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+            const remaining = footer.getBoundingClientRect().bottom - credits.getBoundingClientRect().top;
+            const tail = Math.max(0, window.innerHeight - edge - remaining);
+            root.style.setProperty('--rustrata-anchor-tail', `${tail > 0 ? Math.ceil((tail + 1) / zoom) : 0}px`);
+          } else root.style.removeProperty('--rustrata-anchor-tail');
+        }
+        function scheduleHeaderEdge() {
+          if (!edgeFrame) edgeFrame = requestAnimationFrame(syncHeaderEdge);
+        }
+        syncHeaderEdge();
+        window.addEventListener('resize', scheduleHeaderEdge, {passive: true});
+        window.addEventListener('orientationchange', scheduleHeaderEdge, {passive: true});
+        document.fonts?.ready.then(scheduleHeaderEdge);
+        if ('ResizeObserver' in window) {
+          const observer = new ResizeObserver(scheduleHeaderEdge);
+          observer.observe(header);
+          if (credits) observer.observe(credits);
+          if (footer) observer.observe(footer);
+        }
+
 
 
         // Hero image placement is CSS-only: 100% stage width up to 1920 CSS px,

@@ -354,7 +354,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=goods-20261207-v9">
+    <link rel="stylesheet" href="portal.css?v=goods-20261207-v12">
   </head>
   <body>
     <div class="ambient"></div>
@@ -783,6 +783,29 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         const toggle = document.getElementById('mobile-menu-toggle');
         const nav = document.getElementById('site-navigation');
         const mobileBreakpoint = window.matchMedia('(max-width: 820px), (pointer: coarse) and (orientation: landscape) and (max-height: 600px) and (max-width: 1000px)');
+
+        // Use the rendered header edge, including its border and desktop zoom,
+        // for native anchor navigation. No extra offset or external shadow.
+        const root = document.documentElement;
+        let edgeFrame = 0;
+        function syncHeaderEdge() {
+          edgeFrame = 0;
+          const edge = header.getBoundingClientRect().bottom;
+          root.style.setProperty('--rustrata-header-edge', `${edge}px`);
+
+        }
+        function scheduleHeaderEdge() {
+          if (!edgeFrame) edgeFrame = requestAnimationFrame(syncHeaderEdge);
+        }
+        syncHeaderEdge();
+        window.addEventListener('resize', scheduleHeaderEdge, {passive: true});
+        window.addEventListener('orientationchange', scheduleHeaderEdge, {passive: true});
+        document.fonts?.ready.then(scheduleHeaderEdge);
+        if ('ResizeObserver' in window) {
+          const observer = new ResizeObserver(scheduleHeaderEdge);
+          observer.observe(header);
+        }
+
 
 
         // Hero image placement is CSS-only: 100% stage width up to 1920 CSS px,
