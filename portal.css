@@ -8036,3 +8036,16 @@ html.rustrata-tablet-pc { scroll-padding-top: var(--rustrata-header-edge, var(--
     height: 0;
   }
 }
+
+/* V15 英語版：長い翻訳文でもPCの基準セクション高に収まりやすくする。
+   font-size=文字サイズ（FHD基準）、line-height=行間。日本語・スマホ版は変更しない。 */
+@media (pointer: fine), (min-width: 1001px) and (pointer: coarse) {
+  html[lang="en"]:not(.rustrata-phone) #about .about-body > p {
+    font-size: calc(17 * var(--rustrata-desktop-px));
+    line-height: 1.75;
+  }
+  html[lang="en"]:not(.rustrata-phone) #sound .sound-definition p {
+    font-size: calc(16 * var(--rustrata-desktop-px));
+    line-height: 1.65;
+  }
+}

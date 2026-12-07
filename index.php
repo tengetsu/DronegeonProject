@@ -129,7 +129,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
     ],
     'en' => [
         // 検索結果等に使われるページ概要。
-        'page_description' => 'RusTrata // Dungeon Drone Crawler. Explore the Sunken Sanctum, a dark fantasy first-person dungeon crawler.',
+        'page_description' => 'RusTrata // Dungeon Drone Crawler. Explore a sunken sanctuary in this first-person dark fantasy dungeon crawler.',
         'brand_top' => 'RusTrata home',
         'nav_label' => 'Page navigation',
         'change_language' => 'Choose display language',
@@ -142,42 +142,42 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'language_japanese' => 'Switch to Japanese',
         'language_english' => 'Switch to English',
         // HEROのキャッチコピー（1行目・2行目）。
-        'hero_line1' => 'Descend into a sanctuary beyond the light.',
-        'hero_line2' => 'Find the five keys and break the ancient seal.',
-        'hero_gift_note' => 'As a special gift for those who attended Hirotsugu Takubo’s live performance, this game offers you a key to the dungeon.',
+        'hero_line1' => 'Enter a sanctuary where no light reaches.',
+        'hero_line2' => 'Find the five keys and open the sealed passage.',
+        'hero_gift_note' => 'This game is a special gift for those who attended Hirotsugu Takubo’s live performance, offering them a key to the dungeon.',
         // 01 ABOUT：見出し、本文、強調箇所。text2_timer / text2_highlight は強調表示される。
-        'about_heading1' => 'Beneath the darkness,',
+        'about_heading1' => 'In the depths of darkness,',
         'about_heading2' => 'a forgotten sanctuary awaits.',
-        'about_text1' => 'Somewhere in the world lies an underground labyrinth known as the “One-Way Corridor of No Return,” where an ancient relic is said to lie hidden. It is feared that anyone who enters will never return alive. At its entrance appears Orlik, a seasoned adventurer. In this first-person dungeon exploration game, you play as Orlik, guided by torchlight as you seek the ancient relic and search for a way out of the labyrinth.',
+        'about_text1' => 'Somewhere in the world lies an underground labyrinth known as the “One-Way Corridor of No Return,” where an ancient relic is said to rest. It is feared that no one who enters can return alive. Orlik, a seasoned adventurer, arrives at its entrance. Play as Orlik in this first-person dungeon crawler, guided by torchlight as you retrieve the ancient relic and seek a way out of the labyrinth.',
         'about_text2_before' => 'Collect the key near the entrance to start the ',
         'about_text2_timer' => 'ten-minute countdown',
         'about_text2_after_timer' => '. Find all ',
-        'about_text2_highlight' => 'five hidden keys',
-        'about_text2_after' => ' and discover what lies beyond the sealed passage.',
+        'about_text2_highlight' => 'five keys',
+        'about_text2_after' => ' hidden in the labyrinth and venture beyond the sealed wall.',
         // 02 SOUND：見出しと音楽紹介。
-        'sound_heading1' => 'Sound paints,',
+        'sound_heading1' => 'Sound reveals',
         'sound_heading2' => 'another labyrinth.',
-        'sound_text1' => 'RusTrata features drone music: an atmospheric form built around sustained tones and resonance.',
-        'sound_text2' => 'Rather than leading with a pronounced melody, slowly evolving layers of sound evoke the cold stone, flickering firelight, and the vast silence beyond each corridor.',
-        'sound_text3' => 'Listen to your footsteps, linger in the echoes, and let the soundscape accompany your descent.',
+        'sound_text1' => 'The RusTrata soundtrack features drone music designed by Hirotsugu Takubo.',
+        'sound_text2' => 'Rather than guiding explorers with a prominent melody, sustained tones with shifting light and shade evoke cold stone, flickering torchlight, and the feeling of being enveloped in darkness.',
+        'sound_text3' => 'Listen closely to the soundtrack and your footsteps, and enjoy exploring to the resonance of sound.',
         'sound_definition_title' => 'WHAT IS DRONE MUSIC?',
-        'sound_definition' => 'A style of music that explores continuous tones, layered resonance, and subtle changes over time.',
+        'sound_definition' => 'Drone music is an experimental form of music that strips melody and rhythm to a minimum, focusing on sustained tones, subtle fluctuations, overtones, and sonic textures. Established in the 1960s by pioneers such as La Monte Young, it later spread into ambient music, contemporary music, rock, and metal.',
         // 06 CREDITS：見出しと制作スタッフ紹介。改行は表示幅に応じて折り返す。
         'credits_heading' => 'THE CREATORS',
-        'credits_director_bio' => 'As a sound designer, he pursues primitive drone music through both electronic and acoustic approaches. Drawing on his experience in game music, he conceived the unusual fusion of a 3D dungeon and drone music that led to this game. His other activities range from exploring avant-garde music with the AI band Zulu Butterfly to his dungeon synth project Sylvan Echoes, which has garnered over 200,000 plays on Spotify.',
+        'credits_director_bio' => 'As a sound designer, he explores primitive drone music through electronic and acoustic approaches. Drawing on his experience in game music production, he conceived an entirely new fusion of 3D dungeon exploration and drone music, leading to the development of RusTrata. His other activities include exploring avant-garde music with the AI band Zulu Butterfly and his dungeon synth project Sylvan Echoes, which has received over 200,000 streams on Spotify.',
         'credits_game_designer_bio' => 'Through game, web, and UI/UX design, he shapes the world of RusTrata and the experience of exploring it. From the dungeon environments and controls to the portal website, his design work seeks to combine intuitive play with immersive dark fantasy.',
-        'credits_special_thanks' => 'Everyone who joined us at the live show ♪',
+        'credits_special_thanks' => 'Everyone who attended the live performance',
         // 03 VIEWS：見出し、導入文、各画像の説明・代替テキスト。
         'views_heading1' => 'GLIMPSES OF',
         'views_heading2' => 'THE LABYRINTH',
         'views_intro1' => 'Stone walls. Firelight. Silence.',
-        'views_intro2' => 'Explore the labyrinth of RusTrata through two different perspectives.',
+        'views_intro2' => 'Explore the depths of the labyrinth from two different perspectives.',
         'views_3d_alt' => 'Actual development screenshot of RusTrata 3D MODE, showing a key inside a stone corridor',
         'views_retro_alt' => 'Actual development screenshot of RusTrata RETRO MODE with pixelated corridor walls and a minimap',
         'views_torch_alt' => 'Close view of a wall-mounted torch in the RusTrata game',
-        'views_3d_caption' => 'Walk into the darkness.',
+        'views_3d_caption' => 'Journey into the darkness on your own two feet.',
         'views_retro_caption' => 'One step at a time.',
-        'views_torch_caption' => 'Let the fire guide you.',
+        'views_torch_caption' => 'Torchlight is your only guide.',
         'views_screenshot' => 'DEVELOPMENT SCREENSHOT',
         // 04 CONTROLS：見出しと導入文。
         'controls_heading1' => 'THE EXPLORER’S',
@@ -187,20 +187,20 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         // 01 ABOUT：3枚のカード（探索モード・鍵・封印解除）。
         'about_mode_title' => 'Two ways to explore',
         'about_mode_before' => ' offers smooth, free movement. ',
-        'about_mode_after' => ' brings back classic grid-based movement and 90-degree turns.',
+        'about_mode_after' => ' offers classic dungeon exploration with grid-based movement and turning.',
         'about_key_title' => 'Collect five keys',
         'about_key_before' => 'Search the dungeon for hidden keys. Collecting the key near the entrance starts a ',
         'about_key_highlight' => 'ten-minute countdown',
         'about_key_after' => '.',
         'about_unlock_title' => 'Break the seal',
         'about_unlock_highlight' => 'Gather all five keys',
-        'about_unlock_tail' => ' to open a hidden wall somewhere in the maze. Find the new passage and continue deeper into the sanctum.',
+        'about_unlock_tail' => ' to open a wall somewhere in the labyrinth. Find the newly opened passage and venture deeper.',
         'controls_title' => 'HOW TO PLAY',
         // 04 CONTROLS：PC・スマホ・CONFIGの操作説明。
-        'controls_pc' => 'In 3D MODE, move with WASD or the arrow keys (↑・↓・←・→). Use the mouse to look around. Press C during play to open CONFIG, or Esc to close it. In RETRO MODE, A/D (left/right arrows) turn 90 degrees; W/S (up/down arrows) move one tile forward or backward.',
-        'controls_mobile' => 'Use the on-screen directional buttons to move or turn. Tap CONFIG in the lower-right corner during play to open settings. In RETRO MODE, each forward or backward tap moves one tile.',
+        'controls_pc' => 'In 3D MODE, use WASD or the arrow keys to move. Use the mouse to look around. Press C during play to open CONFIG and Esc to close it. In RETRO MODE, A/D (←/→) turn 90 degrees, and W/S (↑/↓) move one tile forward or backward.',
+        'controls_mobile' => 'Use the on-screen directional buttons to move or turn. Tap CONFIG in the lower-right corner during play to open settings. In RETRO MODE, each movement tap advances or retreats one tile.',
         'controls_mobile_label' => 'MOBILE',
-        'controls_note' => 'In CONFIG, adjust audio, graphics, 3D/RETRO MODE and the Japanese/English display language.',
+        'controls_note' => 'In CONFIG, adjust the volume and graphics quality, switch between 3D/RETRO MODE, and choose Japanese or English.',
         'controls_pc_alt' => 'PC keyboard and mouse controls diagram',
         'controls_mobile_alt' => 'Smartphone directional buttons and CONFIG controls diagram',
         'controls_config_alt' => 'Audio, shadow, mode, and language settings diagram',
@@ -211,20 +211,20 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_close' => 'Close',
         'goods_dialog_title' => 'Enlarged product image',
         'goods_heading2' => 'GOODS',
-        'goods_intro1' => 'FIRST DROP',
+        'goods_intro1' => 'FIRST RELEASE',
         // 2商品共通の予定価格表記。商品ごとに別価格を設定する場合はキーと表示箇所を分ける。
-        'goods_price' => 'Planned price: ¥TBD (tax included)',
+        'goods_price' => 'Planned price: TBD (JPY, tax included)',
         'goods_section_aria' => 'RusTrata official goods',
         'goods_card1_title' => 'LOGO ACRYLIC KEYCHAIN',
-        'goods_card1_desc' => 'A transparent acrylic keychain built directly from the RusTrata logo, with a left-side chain attachment.',
+        'goods_card1_desc' => 'A clear acrylic keychain featuring the original RusTrata logo, with a distinctive left-side chain attachment.',
         'goods_card2_title' => 'ORLIK ACRYLIC STAND',
-        'goods_card2_desc' => 'An acrylic stand of the lantern-bearing elder explorer “Orlik,” presented with a transparent base and dark-fantasy atmosphere.',
+        'goods_card2_desc' => 'A commemorative acrylic stand depicting Orlik, the seasoned explorer carrying a lantern, with a three-dimensional look and a clear base.',
         'goods_image_label' => 'PRODUCT IMAGE',
         'goods_description_label' => 'DESCRIPTION',
-        'goods_sales_label' => 'SALES',
-        'goods_sales_text' => 'Planned for Bandcamp and live-venue sales',
-        'goods_keychain_alt' => 'RusTrata official acrylic keychain product visual',
-        'goods_stand_alt' => 'RusTrata official acrylic stand product visual',
+        'goods_sales_label' => 'WHERE TO BUY',
+        'goods_sales_text' => 'Planned for sale on Bandcamp and at live venues.',
+        'goods_keychain_alt' => 'RusTrata logo acrylic keychain concept image. Example specifications: 50–70 mm, depending on design; 3 mm thick; acrylic, with single- or double-sided printing.',
+        'goods_stand_alt' => 'Orlik acrylic stand concept image, with high-definition printing, clear acrylic and a transparent base.',
 
         // ENTRANCE：ログインフォームの案内・ボタン・エラーメッセージ。
         'login_subheading' => 'EXPLORER AUTHENTICATION',
@@ -363,7 +363,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=branding-20261207-v14">
+    <link rel="stylesheet" href="portal.css?v=localization-20261207-v15">
   </head>
   <body>
     <div class="ambient"></div>
@@ -642,8 +642,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
             <div class="goods-grid">
               <article class="goods-card">
                 <figure class="goods-card-image">
-                  <a class="goods-image-trigger" href="portal_assets/goods_keychain.png" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
-                    <img loading="lazy" src="portal_assets/goods_keychain.png" alt="<?= $t('goods_keychain_alt') ?>">
+                  <a class="goods-image-trigger" href="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
+                    <img loading="lazy" src="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png" alt="<?= $t('goods_keychain_alt') ?>">
                     <span class="goods-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg><?= $t('goods_zoom') ?></span>
                   </a>
                 </figure>
@@ -657,8 +657,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
               </article>
               <article class="goods-card">
                 <figure class="goods-card-image">
-                  <a class="goods-image-trigger" href="portal_assets/goods_acrylic_stand.png" aria-haspopup="dialog" aria-label="<?= $t('goods_stand_alt') ?> — <?= $t('goods_zoom') ?>">
-                    <img loading="lazy" src="portal_assets/goods_acrylic_stand.png" alt="<?= $t('goods_stand_alt') ?>">
+                  <a class="goods-image-trigger" href="portal_assets/goods_acrylic_stand<?= $lang === 'en' ? '_en' : '' ?>.png" aria-haspopup="dialog" aria-label="<?= $t('goods_stand_alt') ?> — <?= $t('goods_zoom') ?>">
+                    <img loading="lazy" src="portal_assets/goods_acrylic_stand<?= $lang === 'en' ? '_en' : '' ?>.png" alt="<?= $t('goods_stand_alt') ?>">
                     <span class="goods-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg><?= $t('goods_zoom') ?></span>
                   </a>
                 </figure>
@@ -773,7 +773,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       })();
     </script>
     <footer class="footer shell">
-      <a class="brand footer-brand" href="#top" aria-label="RusTrata — TOPへ戻る">
+      <a class="brand footer-brand" href="#top" aria-label="<?= $t('brand_top') ?>">
         <span class="brand-wordmark">
           <span class="rustrata-logo-animated rustrata-logo-animated--small" data-hourglass-logo>
               <img class="brand-logo-img" src="portal_assets/rustrata_header_footer_base.png" alt="RusTrata">

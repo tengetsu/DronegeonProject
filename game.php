@@ -57,13 +57,13 @@ $cfgTranslations = [
         'ambient' => 'AMBIENT EFFECTS',
         'hires' => 'HIGH RESOLUTION',
         'retro' => 'RETRO MODE',
-        'seCheck' => 'SE CHECK',
-        'testSE' => 'TEST WALK SE',
+        'seCheck' => 'SOUND TEST',
+        'testSE' => 'TEST FOOTSTEP SOUND',
         'backDungeon' => 'RESUME EXPLORATION',
         'backTitle' => 'BACK TO TITLE',
         'seLoading' => 'Loading sound effect…',
-        'seSuccess' => 'Footstep test started. If you hear it, sound playback is working.',
-        'seLoadFail' => 'Failed to load audio (HTTP',
+        'seSuccess' => 'Footstep sound played. If you heard it, sound playback is working.',
+        'seLoadFail' => 'Failed to load the audio file',
         'seTypeFail' => 'Server returned non-audio data',
         'seFailedPrefix' => 'Sound error: ',
         'seFailedSuffix' => '. Check SE/Walk.mp3 and your device volume.',
@@ -77,6 +77,9 @@ $gameTranslations = [
     'ja' => [
         'browserTitle' => 'RusTrata — 深淵の迷宮',
         'mobileConfig' => '設定',
+        'mapSelection' => '探索するマップ',
+        'mapOne' => '沈みし聖域',
+        'mapTwo' => '紅紫の祭壇',
         'openSettings' => '設定画面を開く',
         'hudChapter' => '第1章 — 沈みし聖域',
         'hudObjectiveHeading' => '目的',
@@ -120,16 +123,19 @@ $gameTranslations = [
     'en' => [
         'browserTitle' => 'RusTrata — The Sunken Sanctum',
         'mobileConfig' => 'CONFIG',
+        'mapSelection' => 'Choose a map',
+        'mapOne' => 'SUNKEN SANCTUM',
+        'mapTwo' => 'VIOLET ALTAR',
         'openSettings' => 'Open game settings',
         'hudChapter' => 'CHAPTER I — THE SUNKEN SANCTUM',
         'hudObjectiveHeading' => 'OBJECTIVE',
-        'hudObjective' => 'Collect five keys and recover the ancient relic',
+        'hudObjective' => 'Collect five keys and find the ancient relic',
         'vitality' => 'VITALITY',
         'mana' => 'MANA',
         'titleChapter' => 'CHAPTER I — THE SUNKEN SANCTUM',
         'titleSubtitle' => 'Dungeon Drone Crawler',
-        'titleDesc1' => 'Find the five keys hidden throughout the dungeon to break the seal.',
-        'titleDesc2' => 'Then locate the ancient relic deep within the sanctuary.',
+        'titleDesc1' => 'Collect the five keys hidden in the labyrinth and open the sealed passage.',
+        'titleDesc2' => 'Find the ancient relic that lies deep within.',
         'start' => 'ENTER THE DUNGEON',
         'settings' => 'CONFIG',
         'logout' => 'LOG OUT',
@@ -179,6 +185,8 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     <link rel="stylesheet" href="asset.php?file=style.css&amp;v=branding-20261207-v14">
   </head>
   <body data-rustrata-map="<?= $selectedMap ?>">
+    <!-- CONFIGの翻訳辞書。変更時は上部の $cfgTranslations を編集する。 -->
+    <script type="application/json" id="rustrata-config-translations"><?= json_encode($cfgTranslations, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <script type="application/json" id="rustrata-game-translations"><?= json_encode($gameTranslations, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <div id="game"></div>
     <button type="button" id="mobile-game-config" aria-label="<?= $g('openSettings') ?>" data-game-aria="openSettings" aria-controls="config-overlay" aria-expanded="false">⚙ <span data-game-i18n="mobileConfig"><?= $g('mobileConfig') ?></span></button>
@@ -218,9 +226,9 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
         <div class="subtitle" data-game-i18n="titleSubtitle"><?= $g('titleSubtitle') ?></div>
         <div class="rule"></div>
         <p class="desc"><span data-game-i18n="titleDesc1"><?= $g('titleDesc1') ?></span><br><span data-game-i18n="titleDesc2"><?= $g('titleDesc2') ?></span></p>
-        <div class="rustrata-map-selection" role="group" aria-label="<?= $gameLanguage === 'ja' ? '探索するマップ' : 'Choose a map' ?>">
-          <a class="rustrata-map-choice<?= $selectedMap === 1 ? ' active' : '' ?>" href="game.php?map=1" <?= $selectedMap === 1 ? 'aria-current="page"' : '' ?>>MAP 01 <small><?= $gameLanguage === 'ja' ? '沈みし聖域' : 'SUNKEN SANCTUM' ?></small></a>
-          <a class="rustrata-map-choice<?= $selectedMap === 2 ? ' active' : '' ?>" href="game.php?map=2" <?= $selectedMap === 2 ? 'aria-current="page"' : '' ?>>MAP 02 <small><?= $gameLanguage === 'ja' ? '紅紫の祭壇' : 'VIOLET ALTAR' ?></small></a>
+        <div class="rustrata-map-selection" role="group" aria-label="<?= $g('mapSelection') ?>" data-game-aria="mapSelection">
+          <a class="rustrata-map-choice<?= $selectedMap === 1 ? ' active' : '' ?>" href="game.php?map=1" <?= $selectedMap === 1 ? 'aria-current="page"' : '' ?>>MAP 01 <small data-game-i18n="mapOne"><?= $g('mapOne') ?></small></a>
+          <a class="rustrata-map-choice<?= $selectedMap === 2 ? ' active' : '' ?>" href="game.php?map=2" <?= $selectedMap === 2 ? 'aria-current="page"' : '' ?>>MAP 02 <small data-game-i18n="mapTwo"><?= $g('mapTwo') ?></small></a>
         </div>
         <button id="start" class="start" data-game-i18n="start"><?= $g('start') ?></button><button id="config" class="config" data-game-i18n="settings"><?= $g('settings') ?></button><a class="rustrata-logout" href="logout.php" data-game-i18n="logout"><?= $g('logout') ?></a>
         <p class="keys" data-game-i18n="titleControls"><?= $g('titleControls') ?></p>
@@ -314,6 +322,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=branding-20261207-v14"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=localization-20261207-v15"></script>
   </body>
 </html>

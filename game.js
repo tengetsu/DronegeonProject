@@ -1429,72 +1429,8 @@ configClose.addEventListener('click', closeConfigPanel);
 configBack.addEventListener('click', closeConfigPanel);
 // CONFIG language is shared with the PHP portal through the session.
 // All gameplay labels and announcements are translated; physics and progression are unchanged.
-const CONFIG_STRINGS = {
-    "ja": {
-        "ariaConfig": "ゲーム設定",
-        "close": "設定を閉じる",
-        "eyebrow": "ダンジョン",
-        "title": "設定",
-        "languageSection": "言語",
-        "languageLabel": "表示言語",
-        "languageHint": "タイトル画面・ゲーム中・設定画面の表示言語を切り替えます。",
-        "audio": "音声",
-        "masterVolume": "マスター音量",
-        "sfxVolume": "効果音",
-        "visuals": "画面表示",
-        "brightness": "明るさ",
-        "shadows": "松明の影",
-        "bloom": "ブルーム",
-        "ambient": "環境エフェクト",
-        "hires": "高解像度",
-        "retro": "レトロモード",
-        "seCheck": "SE確認",
-        "testSE": "足音SEを試聴",
-        "backDungeon": "ダンジョンに戻る",
-        "backTitle": "タイトル画面へ戻る",
-        "seLoading": "SEを読み込んでいます…",
-        "seSuccess": "SEを再生しました。音が聞こえれば正常です。",
-        "seLoadFail": "音声ファイルの取得に失敗しました",
-        "seTypeFail": "音声以外が返されました",
-        "seFailedPrefix": "SEエラー: ",
-        "seFailedSuffix": "。SE/Walk.mp3の配置とブラウザの音量をご確認ください。",
-        "pixelRatio": "描画倍率",
-        "confirmTitle": "タイトル画面へ戻りますか？ ゲームの進行状況はリセットされます。",
-        "langSaveFail": "表示言語を保存できませんでした。"
-    },
-    "en": {
-        "ariaConfig": "Game settings",
-        "close": "Close settings",
-        "eyebrow": "THE DUNGEON",
-        "title": "CONFIGURATION",
-        "languageSection": "LANGUAGE",
-        "languageLabel": "DISPLAY LANGUAGE",
-        "languageHint": "Choose the language for the title screen, gameplay and settings.",
-        "audio": "AUDIO",
-        "masterVolume": "MASTER VOLUME",
-        "sfxVolume": "SOUND EFFECTS",
-        "visuals": "VISUALS",
-        "brightness": "BRIGHTNESS",
-        "shadows": "TORCH SHADOWS",
-        "bloom": "BLOOM",
-        "ambient": "AMBIENT EFFECTS",
-        "hires": "HIGH RESOLUTION",
-        "retro": "RETRO MODE",
-        "seCheck": "SE CHECK",
-        "testSE": "TEST WALK SE",
-        "backDungeon": "RESUME EXPLORATION",
-        "backTitle": "BACK TO TITLE",
-        "seLoading": "Loading sound effect…",
-        "seSuccess": "Footstep test started. If you hear it, sound playback is working.",
-        "seLoadFail": "Failed to load audio (HTTP",
-        "seTypeFail": "Server returned non-audio data",
-        "seFailedPrefix": "Sound error: ",
-        "seFailedSuffix": ". Check SE/Walk.mp3 and your device volume.",
-        "pixelRatio": "Rendering scale",
-        "confirmTitle": "Return to the title screen? Your current progress will be lost.",
-        "langSaveFail": "Could not save the language preference."
-    }
-};
+// 設定文言は game.php の $cfgTranslations を編集する（初期表示・言語切替で共通）。
+const CONFIG_STRINGS = JSON.parse(document.querySelector('#rustrata-config-translations').textContent);
 const configLanguageSelect = document.querySelector('#config-language');
 let currentConfigLanguage = document.documentElement.lang === 'en' ? 'en' : 'ja';
 const configText = key => CONFIG_STRINGS[currentConfigLanguage]?.[key] ?? key;
