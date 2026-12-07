@@ -65,6 +65,43 @@
     }
     updateHeader();
   }
+  // PC版HERO：2行目キャッチコピーの下端をENTRANCE下枠線に揃える。
+  // ロゴ画像・サブタイトル・コピーをまとめて上下移動し、告知帯には重ねない。
+  const hero = document.querySelector('.hero-outer');
+  const logo = hero?.querySelector('.hero-title-lockup');
+  const copy = hero?.querySelector('.hero-copy');
+  const release = hero?.querySelector('.release-announcement');
+  const desktopPointer = matchMedia('(pointer: fine)');
+  if (hero && logo && copy && release && login) {
+    let alignmentPending = false;
+    function alignHeroLogo() {
+      alignmentPending = false;
+      hero.style.removeProperty('--rustrata-hero-align-y');
+      if (!desktopPointer.matches || isPhone() || root.classList.contains('rustrata-tablet-pc')) return;
+      const copyBounds = copy.getBoundingClientRect();
+      if (!copyBounds.height || !login.getBoundingClientRect().height) return;
+      const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1; // PC縮小モードの倍率。
+      // 2行目キャッチコピーの下端を基準にする。
+      const target = login.getBoundingClientRect().bottom - copyBounds.bottom;
+      const safeBottom = release.getBoundingClientRect().top - copyBounds.bottom - 8 * zoom;
+      const shift = Math.min(target, safeBottom);
+      hero.style.setProperty('--rustrata-hero-align-y', `${(shift / zoom).toFixed(3)}px`);
+    }
+    function scheduleAlignment() {
+      if (!alignmentPending) { alignmentPending = true; requestAnimationFrame(alignHeroLogo); }
+    }
+    window.addEventListener('resize', scheduleAlignment, {passive:true});
+    window.addEventListener('orientationchange', scheduleAlignment, {passive:true});
+    window.addEventListener('pageshow', scheduleAlignment);
+    if (desktopPointer.addEventListener) desktopPointer.addEventListener('change', scheduleAlignment);
+    else desktopPointer.addListener(scheduleAlignment);
+    if (document.fonts?.ready) document.fonts.ready.then(scheduleAlignment);
+    if ('ResizeObserver' in window) {
+      const alignmentObserver = new ResizeObserver(scheduleAlignment);
+      for (const el of [hero, logo, copy, login, release]) alignmentObserver.observe(el);
+    }
+    alignHeroLogo();
+  }
   if (!video) return;
   video.muted = true;
   video.defaultMuted = true;

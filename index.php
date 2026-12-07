@@ -50,11 +50,7 @@ $translations = [
         'sound_definition' => 'メロディやリズムを極限までそぎ落とし、持続音そのものを主役に据えて、微細な音のゆらぎや倍音、音響の質感に意識を集中させる実験的な音楽表現。1960年代にラ・モンテ・ヤングらが確立し、その後アンビエントや現代音楽、ロック、メタルの文脈などにも広がりました。',
         // 06 CREDITS：見出しと制作スタッフ紹介。改行は表示幅に応じて折り返す。
         'credits_heading' => '創造主たち',
-        'credits_director_bio' => 'サウンドデザイナーとして、プリミティブなドローンミュージックを
-電子とアコースティックの両面から追及する。
-ゲームミュージック制作の経験から3Dダンジョンとドローンという
-全く新しい融合を発案し、今作の開発に至る。
-その他の活動として、AIバンドZulu Butterflyでのアヴァンギャルド・ミュージックの探求。そして、Spotifyで20万回以上再生されているダンジョンシンセ・プロジェクトSylvan Echoesなど多岐にわたっている。',
+        'credits_director_bio' => 'サウンドデザイナーとして、プリミティブなドローンミュージックを電子とアコースティックの両面から追及する。ゲームミュージック制作の経験から3Dダンジョンとドローンという全く新しい融合を発案し、今作の開発に至る。その他の活動として、AIバンドZulu Butterflyでのアヴァンギャルド・ミュージックの探求。そして、Spotifyで20万回以上再生されているダンジョンシンセ・プロジェクトSylvan Echoesなど多岐にわたっている。',
         'credits_game_designer_bio' => 'ゲーム・Web・UI/UXのデザインを通じて、RusTrataの世界観と探索体験を形にする。ダンジョンの表現や操作画面、ポータルサイトまで一貫して設計し、遊びやすさとダークファンタジーの没入感の両立を追求する。',
         'credits_special_thanks' => 'Liveにお越しの皆様',
         // 03 VIEWS：見出し、導入文、各画像の説明・代替テキスト。
@@ -84,7 +80,7 @@ $translations = [
         'about_key_after' => 'が始まります。',
         'about_unlock_title' => '封印された道を開く',
         'about_unlock_highlight' => '5つすべての鍵を集める',
-        'about_unlock_tail' => 'と、迷宮のどこかで壁が開きます。変化した通路を探して、さらに奥へ進みましょう。',
+        'about_unlock_tail' => 'と、迷宮のどこかで壁が開きます。古代の遺物を入手して、迷宮の出口へ向かいましょう。',
         'controls_title' => '操作説明',
         // 04 CONTROLS：PC・スマホ・CONFIGの操作説明。
         'controls_pc' => '3D MODEでは、WASD・矢印キー（↑・↓・←・→）で移動します。
@@ -114,7 +110,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_card2_desc' => 'ランタンを携えた老人探索者「オルリック」を立体感あるアクリルスタンドに。透明台座付きの記念アイテムです。',
         'goods_image_label' => '商品画像',
         'goods_description_label' => '商品説明',
-        'goods_sales_label' => '販売先',
+
         'goods_sales_text' => 'Bandcamp・ライブ会場にて販売予定',
         'goods_keychain_alt' => 'RusTrata 公式アクリルキーホルダーの商品イメージ',
         'goods_stand_alt' => 'RusTrata 公式アクリルスタンドの商品イメージ',
@@ -194,7 +190,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'about_key_after' => '.',
         'about_unlock_title' => 'Break the seal',
         'about_unlock_highlight' => 'Gather all five keys',
-        'about_unlock_tail' => ' to open a wall somewhere in the labyrinth. Find the newly opened passage and venture deeper.',
+        'about_unlock_tail' => ' to open a wall somewhere in the labyrinth. Obtain the ancient relic and make your way to the labyrinth’s exit.',
         'controls_title' => 'HOW TO PLAY',
         // 04 CONTROLS：PC・スマホ・CONFIGの操作説明。
         'controls_pc' => 'In 3D MODE, use WASD or the arrow keys to move. Use the mouse to look around. Press C during play to open CONFIG and Esc to close it. In RETRO MODE, A/D (←/→) turn 90 degrees, and W/S (↑/↓) move one tile forward or backward.',
@@ -221,7 +217,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_card2_desc' => 'A commemorative acrylic stand depicting Orlik, the seasoned explorer carrying a lantern, with a three-dimensional look and a clear base.',
         'goods_image_label' => 'PRODUCT IMAGE',
         'goods_description_label' => 'DESCRIPTION',
-        'goods_sales_label' => 'WHERE TO BUY',
+
         'goods_sales_text' => 'Planned for sale on Bandcamp and at live venues.',
         'goods_keychain_alt' => 'RusTrata logo acrylic keychain concept image. Example specifications: 50–70 mm, depending on design; 3 mm thick; acrylic, with single- or double-sided printing.',
         'goods_stand_alt' => 'Orlik acrylic stand concept image, with high-definition printing, clear acrylic and a transparent base.',
@@ -363,7 +359,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=localization-20261207-v15">
+    <link rel="stylesheet" href="portal.css?v=controls-goods-20261207-v21">
   </head>
   <body>
     <div class="ambient"></div>
@@ -642,8 +638,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
             <div class="goods-grid">
               <article class="goods-card">
                 <figure class="goods-card-image">
-                  <a class="goods-image-trigger" href="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
-                    <img loading="lazy" src="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png" alt="<?= $t('goods_keychain_alt') ?>">
+                  <a class="goods-image-trigger" href="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png?v=20261207-v21" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
+                    <img loading="lazy" src="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png?v=20261207-v21" alt="<?= $t('goods_keychain_alt') ?>">
                     <span class="goods-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg><?= $t('goods_zoom') ?></span>
                   </a>
                 </figure>
@@ -672,7 +668,6 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
               </article>
             </div>
             <div class="goods-sales">
-              <span class="goods-sales-label"><?= $t('goods_sales_label') ?></span>
               <p><?= $t('goods_sales_text') ?></p>
             </div>
           </div>
@@ -718,7 +713,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     </main>
     <dialog id="goods-image-dialog" class="goods-image-dialog" aria-label="<?= $t('goods_dialog_title') ?>">
       <div class="goods-dialog-content">
-        <button type="button" class="goods-dialog-close" aria-label="<?= $t('goods_close') ?>" autofocus>×</button>
+        <button type="button" class="goods-dialog-close" aria-label="<?= $t('goods_close') ?>" autofocus><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
         <img class="goods-dialog-image" alt="">
       </div>
     </dialog>
@@ -995,6 +990,46 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     </script>
     <script>
       (() => {
+        // PC版CONTROLS：見出し下端からセクション下端までの中央に3カードを配置する。
+        // --rustrata-controls-center-offset は上下移動量（CSS px）。画像・文字・枠線の大きさは維持。
+        const section = document.getElementById('controls');
+        const heading = section?.querySelector('.controls-section-top h2');
+        const intro = section?.querySelector('.controls-section-top');
+        const cards = section?.querySelector('.controls-cards');
+        if (!section || !heading || !intro || !cards) return;
+        const desktop = matchMedia('(pointer: fine)');
+        const root = document.documentElement;
+        let pending = false;
+        function centerControls() {
+          pending = false;
+          cards.style.removeProperty('--rustrata-controls-center-offset');
+          if (!desktop.matches || root.classList.contains('rustrata-phone') || root.classList.contains('rustrata-tablet-pc')) return;
+          const bounds = section.getBoundingClientRect();
+          const title = heading.getBoundingClientRect();
+          const group = cards.getBoundingClientRect();
+          if (!group.height) return;
+          const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+          // 上下の余白が等しくなる移動量。極端に短い画面では重なり防止を優先する。
+          const desired = (title.bottom + bounds.bottom - group.top - group.bottom) / 2;
+          const earliest = intro.getBoundingClientRect().bottom + 8 * zoom - group.top;
+          const latest = bounds.bottom - 8 * zoom - group.bottom;
+          const offset = earliest <= latest ? Math.max(earliest, Math.min(desired, latest)) : 0;
+          cards.style.setProperty('--rustrata-controls-center-offset', `${(offset / zoom).toFixed(3)}px`);
+        }
+        function schedule() { if (!pending) { pending = true; requestAnimationFrame(centerControls); } }
+        window.addEventListener('resize', schedule, {passive:true});
+        window.addEventListener('pageshow', schedule);
+        desktop.addEventListener?.('change', schedule);
+        if (document.fonts?.ready) document.fonts.ready.then(schedule);
+        if ('ResizeObserver' in window) {
+          const observer = new ResizeObserver(schedule);
+          for (const element of [section, heading, intro, cards]) observer.observe(element);
+        }
+        schedule();
+      })();
+    </script>
+    <script>
+      (() => {
         const goods = document.getElementById('goods');
         const header = document.getElementById('site-header');
         if (!goods || !header || document.documentElement.classList.contains('rustrata-phone')) return;
@@ -1031,6 +1066,6 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       })();
     </script>
     <script defer src="portal_hourglass.js?v=branding-20261207-v14"></script>
-    <script defer src="hero_cinema.js?v=branding-20261207-v14"></script>
+    <script defer src="hero_cinema.js?v=hero-controls-20261207-v17"></script>
   </body>
 </html>

@@ -7334,8 +7334,7 @@ body { padding-top: 0; }
   text-align: center;
 }
 /* 調整: align-items=交差軸の配置 / gap=要素間隔 / color=文字色 / font=書体・文字サイズ・太さ / letter-spacing=字間 */
-.goods-label,
-.goods-sales-label {
+.goods-label {
   display: inline-flex;
   align-items: center;
   gap: .65em;
@@ -7344,8 +7343,7 @@ body { padding-top: 0; }
   letter-spacing: .16em;
 }
 /* 調整: font-size=文字サイズ / color=文字色 */
-.goods-label::before,
-.goods-sales-label::before {
+.goods-label::before {
   content: "■";
   font-size: .85em;
   color: #e0be84;
@@ -7371,7 +7369,7 @@ html[lang="en"] .goods-card-copy h3 { font-family: Cinzel, serif; letter-spacing
 .goods-sales {
   margin-top: calc(28 * var(--rustrata-desktop-px));
   padding-top: calc(24 * var(--rustrata-desktop-px));
-  border-top: 1px solid rgba(183, 152, 107, .20);
+  border-top: 0; /* 販売先の装飾線は表示しない。 */
   display: grid;
   gap: calc(10 * var(--rustrata-desktop-px));
   justify-items: center;
@@ -8049,3 +8047,133 @@ html.rustrata-tablet-pc { scroll-padding-top: var(--rustrata-header-edge, var(--
     line-height: 1.65;
   }
 }
+
+/* V17 PC版：HEROの2行目キャッチコピー下端をENTRANCE下枠線に揃える。
+   --rustrata-hero-align-y は hero_cinema.js が実際の枠線位置から自動計算。
+   ロゴ画像・砂時計・横位置は変更せず、左側のまとまり全体だけを上下移動する。 */
+@media (pointer: fine) {
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc):not(.rustrata-phone-video) .hero-outer :is(.hero-title-lockup, .hero-copy.hero-copy-mincho) {
+    transform: translateY(var(--rustrata-hero-align-y, 0px));
+  }
+  /* PC版04-CONTROLS：スマホ横画面のカード構成（図版が上、説明が下）を使い、
+     3枚を横1段・等幅3列に並べる。画像比率を維持する。 */
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards {
+    display: grid;
+    /* 列数=3、行数=1。gap=カード間の横余白（FHD基準12px）。 */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: calc(12 * var(--rustrata-desktop-px));
+    height: auto;
+    min-height: 0;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards > .control-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards > .control-card > .control-figure {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    justify-self: stretch;
+    align-self: stretch;
+    aspect-ratio: 12 / 7;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards > .control-card > .control-figure > img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    aspect-ratio: 12 / 7;
+    object-fit: cover;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards > .control-card > .control-copy {
+    grid-column: 1;
+    grid-row: 2;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: calc(14 * var(--rustrata-desktop-px)) calc(18 * var(--rustrata-desktop-px)) calc(18 * var(--rustrata-desktop-px));
+  }
+}
+
+
+/* V19: CONTROLSの上揃えと枠線、GOODSの画像拡大・装飾整理。
+   PCのみカードの配置と画像寸法を調整。販売先の見出しは日英共通で廃止。 */
+#goods .goods-sales { border-top: 0; padding-top: 0; }
+@media (pointer: fine) {
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards > .control-card {
+    /* border=枠線の太さ・色。従来のサイト共通のアンティーク調の枠線。 */
+    border: 1px solid #3a332a;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards > .control-card > .control-copy {
+    /* align-self=startで説明欄の開始位置を全カードで統一。 */
+    align-self: start;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .control-copy h4 {
+    /* line-height=見出し行の高さ。日英の字形差で説明文の開始位置がずれないよう統一。 */
+    line-height: 1.2;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #goods .goods-panel {
+    /* 枠線・背景・影を除去し、横の内側余白を画像に割り当てる。 */
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #goods .goods-grid {
+    /* 旧パネルの左右余白18px、枠線1px、列間26px、画像幅540pxから
+       旧画像間の実距離を算出。FHDで54px。画面縮小時も旧間隔を維持。 */
+    column-gap: max(0px, calc((100% - 36 * var(--goods-unit) - 2px + 26 * var(--rustrata-desktop-px)) / 2 - 540 * var(--goods-unit)));
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #goods .goods-card {
+    /* 画像幅=新しい各列の全幅。画像間隔を固定したまま拡大する。 */
+    --goods-image-width: 100%;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #goods .goods-card-image {
+    /* 画像の外枠・影・背景を除去。4:3の共通表示枠と拡大機能は維持。 */
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+/* V20：PCのCONTROLSの3カード全体を見出し〜セクション下端の中央へ移動。
+   transform=上下の移動量。index.phpが表示寸法から自動計算する。
+   横3列・枠線・説明上揃え・カード間隔は変更しない。 */
+@media (pointer: fine) {
+  html:not(.rustrata-phone):not(.rustrata-tablet-pc) #controls .controls-cards {
+    transform: translateY(var(--rustrata-controls-center-offset, 0px));
+  }
+}
+/* V20：自己紹介文は固定改行なし。white-space=自然な折り返し。 */
+html[lang] .credits-section .credits-entry .credits-director-bio { white-space: normal; }
+
+/* V21：GOODSとCONTROLSで説明文の文字サイズを共通化。
+   各端末の既存CONTROLSのサイズを基準とし、見出しや価格の色・太さは維持。 */
+:root { --rustrata-control-copy-size: 15px; }
+@media (pointer: fine), (min-width: 1001px) and (pointer: coarse) {
+  :root { --rustrata-control-copy-size: calc(18 * var(--rustrata-desktop-px)); }
+}
+@media (max-width: 820px) and (pointer: coarse) and (orientation: portrait) {
+  :root { --rustrata-control-copy-size: 16px; }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 650px) and (max-width: 1000px) {
+  :root { --rustrata-control-copy-size: calc(var(--rustrata-landscape-body) + 2px); }
+}
+#controls .controls-cards .control-copy p,
+html[lang] #goods .goods-card-copy :is(h3, p),
+html[lang] #goods .goods-sales p { font-size: var(--rustrata-control-copy-size); }
+/* V21：拡大画像の閉じるボタン。SVGの中心とボタン内の中心を一致させる。
+   右上の配置、44pxの操作領域、フォーカス時の装飾は維持。 */
+.goods-dialog-close > svg { display: block; width: 24px; height: 24px; pointer-events: none; }
