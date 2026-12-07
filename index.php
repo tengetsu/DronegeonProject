@@ -253,7 +253,41 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         const isOtherTablet = explicitTablet || (/Android/i.test(ua) && !/Mobile/i.test(ua) && !smallTouchScreen);
         const isPhone = !isIPad && !explicitTablet && (/iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua) || smallTouchScreen);
         if (isPhone) {
-          document.documentElement.classList.add('rustrata-phone');
+          const root = document.documentElement;
+          root.classList.add('rustrata-phone');
+          // Use the phone's portrait width for orientation-independent entrance typography.
+          if (shortSide > 0 && shortSide < 600) {
+            root.style.setProperty('--rustrata-portrait-vw', `${shortSide / 100}px`);
+          }
+          // Freeze the initial visible height. Browser chrome and the keyboard
+          // may resize the visual viewport; neither should rescale the page.
+          // Only a real layout-width change (e.g. device rotation) remeasures.
+          let layoutWidth = 0;
+          let rotationTimer;
+          function capturePhoneViewport() {
+            const width = root.clientWidth || window.innerWidth;
+            if (!width || width === layoutWidth) return;
+            const visual = window.visualViewport;
+            const height = visual && Math.abs(visual.scale - 1) < .01 &&
+              Math.abs(visual.width - width) < 3 ? visual.height : window.innerHeight;
+            if (!(height > 0)) return;
+            layoutWidth = width;
+            root.style.setProperty('--rustrata-initial-vh', `${height / 100}px`);
+            // Keep the release ribbon from jumping when Safari changes its
+            // bottom safe-area inset as the toolbar collapses.
+            root.style.setProperty('--rustrata-safe-probe', 'env(safe-area-inset-bottom, 0px)');
+            const inset = getComputedStyle(root).getPropertyValue('--rustrata-safe-probe').trim();
+            if (/^[0-9.]+px$/.test(inset)) root.style.setProperty('--rustrata-initial-safe-bottom', inset);
+            root.style.removeProperty('--rustrata-safe-probe');
+          }
+          capturePhoneViewport();
+          const onWidthChange = () => {
+            if ((root.clientWidth || window.innerWidth) === layoutWidth) return;
+            clearTimeout(rotationTimer);
+            rotationTimer = setTimeout(capturePhoneViewport, 180);
+          };
+          window.addEventListener('resize', onWidthChange, {passive: true});
+          window.addEventListener('orientationchange', onWidthChange, {passive: true});
           return;
         }
         if (!isIPad && !isOtherTablet) return;
@@ -320,7 +354,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=goods-20261207-v5">
+    <link rel="stylesheet" href="portal.css?v=goods-20261207-v9">
   </head>
   <body>
     <div class="ambient"></div>
@@ -960,7 +994,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       (() => {
         const goods = document.getElementById('goods');
         const header = document.getElementById('site-header');
-        if (!goods || !header) return;
+        if (!goods || !header || document.documentElement.classList.contains('rustrata-phone')) return;
         let pending = false;
         function fitGoods() {
           pending = false;
