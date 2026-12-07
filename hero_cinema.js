@@ -3,13 +3,14 @@
   'use strict';
   const video = document.getElementById('hero-cinema-video');
   const header = document.getElementById('site-header');
-  const about = document.getElementById('story');
+  const about = document.getElementById('about');
   const root = document.documentElement;
+  // スマホ判定の補助条件（タブレットは除外）。
   const phoneQuery = matchMedia('(pointer: coarse) and (max-width: 820px) and (orientation: portrait), (pointer: coarse) and (max-width: 1000px) and (max-height: 650px) and (orientation: landscape)');
   const portraitQuery = matchMedia('(orientation: portrait)');
   const slot = document.getElementById('phone-entrance-slot');
-  const login = document.getElementById('login');
-  const anchor = document.getElementById('desktop-login-anchor');
+  const login = document.getElementById('entrance');
+  const anchor = document.getElementById('desktop-entrance-anchor');
   const source = video?.querySelector('source[data-portrait-src]');
   function isPhone() { return !root.classList.contains('rustrata-tablet-pc') && (root.classList.contains('rustrata-phone') || phoneQuery.matches); }
   function syncPhone() {
@@ -29,6 +30,7 @@
       startMovie();
     }
   }
+  // 34.25秒以降はロゴ・告知の全体が入る表示に切り替える。動画を差し替えた場合は時刻も更新。
   function updateTitleFit() { if (video) video.classList.toggle('is-phone-title', isPhone() && video.currentTime >= 34.25); }
   if (video) { video.muted = true; video.defaultMuted = true; video.loop = true; }
   syncPhone();

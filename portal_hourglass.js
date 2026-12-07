@@ -9,9 +9,11 @@
   const logos=[...document.querySelectorAll('[data-hourglass-logo]')];
   if(!canvases.length||!logos.length) return;
 
+  // 砂時計の内部座標。変更時はフレーム画像と砂の多角形も合わせて調整。
   const W=135,H=305,CX=67.5,NY=152;
+  // 反転間隔10秒、反転時間0.88秒、落砂が終わるまでの先行時間0.18秒（すべてms）。
   const FLIP_INTERVAL=10000,FLIP_TIME=880,FINISH_EARLY=180;
-  const STREAM_SHARE=0.022;
+  const STREAM_SHARE=0.022; // 落下中の砂の割合。
   const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LOWER=[[63,152],[72,152],[76,164],[83,178],[94,196],[101,213],
     [106,234],[108,257],[105,273],[99,282],[39,282],[29,273],
@@ -19,7 +21,7 @@
   const UPPER=LOWER.map(([x,y])=>[135-x,304-y]);
   const area=p=>Math.abs(p.reduce((sum,v,i)=>sum+v[0]*p[(i+1)%p.length][1]
     -p[(i+1)%p.length][0]*v[1],0)/2);
-  const MASS=area(LOWER)*.59;
+  const MASS=area(LOWER)*.59; // 砂の総量（片側の容積に対する割合）。
   const clamp=x=>Math.max(0,Math.min(1,x));
   const fract=x=>x-Math.floor(x);
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};

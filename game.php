@@ -1,10 +1,10 @@
 <?php
 require __DIR__ . '/session.php';
-abyss_require_login();
-$gameLanguage = ($_SESSION['abyss_portal_lang'] ?? 'ja') === 'en' ? 'en' : 'ja';
+rustrata_require_login();
+$gameLanguage = ($_SESSION['rustrata_portal_lang'] ?? 'ja') === 'en' ? 'en' : 'ja';
 $selectedMap = (($_GET['map'] ?? '1') === '2') ? 2 : 1;
-if (empty($_SESSION['abyss_language_token'])) {
-    $_SESSION['abyss_language_token'] = bin2hex(random_bytes(16));
+if (empty($_SESSION['rustrata_language_token'])) {
+    $_SESSION['rustrata_language_token'] = bin2hex(random_bytes(16));
 }
 $cfgTranslations = [
     'ja' => [
@@ -75,7 +75,7 @@ $cfgTranslations = [
 $cfg = static fn(string $key): string => htmlspecialchars($cfgTranslations[$gameLanguage][$key], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $gameTranslations = [
     'ja' => [
-        'browserTitle' => 'Rustrata — 深淵の迷宮',
+        'browserTitle' => 'RusTrata — 深淵の迷宮',
         'mobileConfig' => '設定',
         'openSettings' => '設定画面を開く',
         'hudChapter' => '第1章 — 沈みし聖域',
@@ -107,7 +107,7 @@ $gameTranslations = [
         'mobileBackward' => '後退',
         'mobileTurnLeft' => '左を向く',
         'mobileTurnRight' => '右を向く',
-        'startupTitle' => 'Rustrata — 起動エラー',
+        'startupTitle' => 'RusTrata — 起動エラー',
         'startupInitial' => 'ゲームの起動状態を確認しています。',
         'startupHelp' => 'F12キーで開発者ツールのConsoleを確認できます。音声ファイルがなくてもゲーム本体は起動できます。',
         'startupRetry' => '再読み込み',
@@ -118,7 +118,7 @@ $gameTranslations = [
         'startupTimeout' => 'ゲームの初期化が完了しませんでした。Three.jsの読み込みやConsoleのエラーを確認してください。',
     ],
     'en' => [
-        'browserTitle' => 'Rustrata — The Sunken Sanctum',
+        'browserTitle' => 'RusTrata — The Sunken Sanctum',
         'mobileConfig' => 'CONFIG',
         'openSettings' => 'Open game settings',
         'hudChapter' => 'CHAPTER I — THE SUNKEN SANCTUM',
@@ -150,7 +150,7 @@ $gameTranslations = [
         'mobileBackward' => 'Move backward',
         'mobileTurnLeft' => 'Turn left',
         'mobileTurnRight' => 'Turn right',
-        'startupTitle' => 'Rustrata — STARTUP ERROR',
+        'startupTitle' => 'RusTrata — STARTUP ERROR',
         'startupInitial' => 'Checking game initialization…',
         'startupHelp' => 'Open the developer tools (F12) and check the Console for details. Missing audio files do not prevent the game from starting.',
         'startupRetry' => 'RELOAD',
@@ -175,11 +175,11 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title><?= $g('browserTitle') ?></title>
-    <meta name="abyss-language-token" content="<?= htmlspecialchars($_SESSION['abyss_language_token'], ENT_QUOTES, 'UTF-8') ?>">
-    <link rel="stylesheet" href="asset.php?file=style.css&amp;v=map02-violet-altar-20261115">
+    <meta name="rustrata-language-token" content="<?= htmlspecialchars($_SESSION['rustrata_language_token'], ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="asset.php?file=style.css&amp;v=branding-20261207-v14">
   </head>
-  <body data-abyss-map="<?= $selectedMap ?>">
-    <script type="application/json" id="abyss-game-translations"><?= json_encode($gameTranslations, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+  <body data-rustrata-map="<?= $selectedMap ?>">
+    <script type="application/json" id="rustrata-game-translations"><?= json_encode($gameTranslations, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <div id="game"></div>
     <button type="button" id="mobile-game-config" aria-label="<?= $g('openSettings') ?>" data-game-aria="openSettings" aria-controls="config-overlay" aria-expanded="false">⚙ <span data-game-i18n="mobileConfig"><?= $g('mobileConfig') ?></span></button>
     <div class="vignette"></div>
@@ -187,7 +187,7 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     <div class="hud">
       <div class="top">
         <div>
-          <div class="brand">✦ Rustrata</div>
+          <div class="brand">✦ RusTrata</div>
           <div class="chapter" data-game-i18n="hudChapter"><?= $g('hudChapter') ?></div>
         </div>
         <div class="objective"><b data-game-i18n="hudObjectiveHeading"><?= $g('hudObjectiveHeading') ?></b><span data-game-i18n="hudObjective"><?= $g('hudObjective') ?></span></div>
@@ -214,15 +214,15 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     <div id="overlay">
       <div class="panel">
         <div class="eyebrow" data-game-i18n="titleChapter"><?= $g('titleChapter') ?></div>
-        <h1>Rustrata</h1>
+        <h1>RusTrata</h1>
         <div class="subtitle" data-game-i18n="titleSubtitle"><?= $g('titleSubtitle') ?></div>
         <div class="rule"></div>
         <p class="desc"><span data-game-i18n="titleDesc1"><?= $g('titleDesc1') ?></span><br><span data-game-i18n="titleDesc2"><?= $g('titleDesc2') ?></span></p>
-        <div class="abyss-map-selection" role="group" aria-label="<?= $gameLanguage === 'ja' ? '探索するマップ' : 'Choose a map' ?>">
-          <a class="abyss-map-choice<?= $selectedMap === 1 ? ' active' : '' ?>" href="game.php?map=1" <?= $selectedMap === 1 ? 'aria-current="page"' : '' ?>>MAP 01 <small><?= $gameLanguage === 'ja' ? '沈みし聖域' : 'SUNKEN SANCTUM' ?></small></a>
-          <a class="abyss-map-choice<?= $selectedMap === 2 ? ' active' : '' ?>" href="game.php?map=2" <?= $selectedMap === 2 ? 'aria-current="page"' : '' ?>>MAP 02 <small><?= $gameLanguage === 'ja' ? '紅紫の祭壇' : 'VIOLET ALTAR' ?></small></a>
+        <div class="rustrata-map-selection" role="group" aria-label="<?= $gameLanguage === 'ja' ? '探索するマップ' : 'Choose a map' ?>">
+          <a class="rustrata-map-choice<?= $selectedMap === 1 ? ' active' : '' ?>" href="game.php?map=1" <?= $selectedMap === 1 ? 'aria-current="page"' : '' ?>>MAP 01 <small><?= $gameLanguage === 'ja' ? '沈みし聖域' : 'SUNKEN SANCTUM' ?></small></a>
+          <a class="rustrata-map-choice<?= $selectedMap === 2 ? ' active' : '' ?>" href="game.php?map=2" <?= $selectedMap === 2 ? 'aria-current="page"' : '' ?>>MAP 02 <small><?= $gameLanguage === 'ja' ? '紅紫の祭壇' : 'VIOLET ALTAR' ?></small></a>
         </div>
-        <button id="start" class="start" data-game-i18n="start"><?= $g('start') ?></button><button id="config" class="config" data-game-i18n="settings"><?= $g('settings') ?></button><a class="abyss-logout" href="logout.php" data-game-i18n="logout"><?= $g('logout') ?></a>
+        <button id="start" class="start" data-game-i18n="start"><?= $g('start') ?></button><button id="config" class="config" data-game-i18n="settings"><?= $g('settings') ?></button><a class="rustrata-logout" href="logout.php" data-game-i18n="logout"><?= $g('logout') ?></a>
         <p class="keys" data-game-i18n="titleControls"><?= $g('titleControls') ?></p>
       </div>
     </div>
@@ -280,8 +280,8 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
         <button type="button" id="back-to-title" class="config-back" data-config-i18n="backTitle" style="margin-top:12px;border-color:#8b564a;color:#f0c0ad"><?= $cfg('backTitle') ?></button>
       </div>
     </div>
-    <div id="abyss-startup-error" role="alert" aria-live="assertive" style="display:none;position:fixed;z-index:100000;left:16px;right:16px;bottom:16px;margin:auto;max-width:680px;background:#211a1c;color:#f5e3d6;border:2px solid #ba8067;box-shadow:0 10px 45px #000d;padding:20px;font:14px/1.9 sans-serif;pointer-events:auto;">
-      <strong style="display:block;font-size:18px;margin-bottom:8px" data-game-i18n="startupTitle"><?= $g('startupTitle') ?></strong><span id="abyss-startup-message"><?= $g('startupInitial') ?></span>
+    <div id="rustrata-startup-error" role="alert" aria-live="assertive" style="display:none;position:fixed;z-index:100000;left:16px;right:16px;bottom:16px;margin:auto;max-width:680px;background:#211a1c;color:#f5e3d6;border:2px solid #ba8067;box-shadow:0 10px 45px #000d;padding:20px;font:14px/1.9 sans-serif;pointer-events:auto;">
+      <strong style="display:block;font-size:18px;margin-bottom:8px" data-game-i18n="startupTitle"><?= $g('startupTitle') ?></strong><span id="rustrata-startup-message"><?= $g('startupInitial') ?></span>
       <div style="font-size:12px;margin-top:10px;color:#d6b9ab" data-game-i18n="startupHelp"><?= $g('startupHelp') ?></div>
       <button type="button" onclick="location.reload()" style="margin-top:10px;padding:7px 13px;background:#ae8a65;color:#1c100b;border:0" data-game-i18n="startupRetry"><?= $g('startupRetry') ?></button>
     </div>
@@ -289,8 +289,8 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
 <script>
 (() => {
   const startupStrings = <?= json_encode($gameTranslations[$gameLanguage], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-  const alertBox = document.getElementById('abyss-startup-error');
-  const message = document.getElementById('abyss-startup-message');
+  const alertBox = document.getElementById('rustrata-startup-error');
+  const message = document.getElementById('rustrata-startup-message');
   let ready = false;
   let notified = false;
   function showError(detail) {
@@ -299,7 +299,7 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     message.textContent = detail || startupStrings.startupNoScript;
     alertBox.style.display = 'block';
   }
-  window.addEventListener('abyss:ready', () => { ready = true; alertBox.style.display = 'none'; });
+  window.addEventListener('rustrata:ready', () => { ready = true; alertBox.style.display = 'none'; });
   window.addEventListener('error', e => {
     if (ready) return;
     const detail = (e.error && e.error.message) || e.message || '';
@@ -314,6 +314,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=map02-violet-altar-20261115"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=branding-20261207-v14"></script>
   </body>
 </html>

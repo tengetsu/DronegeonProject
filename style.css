@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Marcellus&family=Noto+Sans+JP:wght@400;600&display=swap');
+/* 編集ガイド：各ルールの「調整」コメントは対象プロパティの意味。下にある適用条件の一致するルールが優先されることがある。PC基準は1920px、画面に応じて拡縮。!importantや端末別条件は表示互換のため維持。 */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Marcellus&family=Noto+Sans+JP:wght@400;600&display=swap");
+/* 調整: --gold=基本金色 / --red=赤色 / --muted=補助文字色 */
 :root {
   --gold: #c9a66b;
   --red: #a63d36;
@@ -9,14 +11,16 @@
   box-sizing: border-box;
 }
 
+/* 調整: margin=外側余白 / background=背景色・背景画像 / color=文字色 / font-family=書体 */
 body {
   margin: 0;
   background: #080909;
   color: #e8e1d4;
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: "Noto Sans JP", sans-serif;
   overflow: hidden;
 }
 
+/* 調整: inset=上下左右の位置 */
 #game {
   position: fixed;
   inset: 0;
@@ -26,6 +30,7 @@ canvas {
   display: block;
 }
 
+/* 調整: inset=上下左右の位置 / background=背景色・背景画像 / z-index=重なり順 */
 .vignette {
   position: fixed;
   inset: 0;
@@ -39,6 +44,7 @@ canvas {
   z-index: 2;
 }
 
+/* 調整: inset=上下左右の位置 / z-index=重なり順 / opacity=不透明度（0=透明、1=不透明） / background-image=背景画像 */
 .grain {
   position: fixed;
   inset: 0;
@@ -48,6 +54,7 @@ canvas {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
 }
 
+/* 調整: z-index=重なり順 / inset=上下左右の位置 / padding=内側余白 / justify-content=主軸の配置 */
 .hud {
   position: fixed;
   z-index: 5;
@@ -59,12 +66,14 @@ canvas {
   justify-content: space-between;
 }
 
+/* 調整: justify-content=主軸の配置 / align-items=交差軸の配置 */
 .top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
 }
 
+/* 調整: font-family=書体 / letter-spacing=字間 / color=文字色 / font-size=文字サイズ */
 .brand {
   font-family: Cinzel, serif;
   letter-spacing: .2em;
@@ -72,6 +81,7 @@ canvas {
   font-size: 13px;
 }
 
+/* 調整: font-size=文字サイズ / letter-spacing=字間 / color=文字色 / margin-top=外側余白（top方向） */
 .chapter {
   font-size: 10px;
   letter-spacing: .16em;
@@ -79,6 +89,7 @@ canvas {
   margin-top: 7px;
 }
 
+/* 調整: text-align=文字揃え / font-size=文字サイズ / letter-spacing=字間 / color=文字色 */
 .objective {
   text-align: right;
   font-size: 11px;
@@ -86,6 +97,7 @@ canvas {
   color: #c8c1b5;
 }
 
+/* 調整: color=文字色 / font-family=書体 / font-size=文字サイズ / margin-bottom=外側余白（bottom方向） */
 .objective b {
   display: block;
   color: var(--gold);
@@ -94,20 +106,24 @@ canvas {
   margin-bottom: 5px;
 }
 
+/* 調整: align-items=交差軸の配置 / justify-content=主軸の配置 */
 .bottom {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
 }
 
+/* 調整: width=横幅 */
 .stats {
   width: 235px;
 }
 
+/* 調整: margin-top=外側余白（top方向） */
 .stat {
   margin-top: 10px;
 }
 
+/* 調整: justify-content=主軸の配置 / font-size=文字サイズ / letter-spacing=字間 / color=文字色 / margin-bottom=外側余白（bottom方向） */
 .statline {
   display: flex;
   justify-content: space-between;
@@ -117,53 +133,36 @@ canvas {
   margin-bottom: 5px;
 }
 
+/* 調整: height=高さ / background=背景色・背景画像 / border=枠線 */
 .bar {
   height: 5px;
   background: #242321;
   border: 1px solid #4a4339;
 }
 
+/* 調整: height=高さ / transition=状態切替の時間・動き */
 .fill {
   height: 100%;
   transition: width .2s;
 }
 
+/* 調整: background=背景色・背景画像 */
 .hp {
   background: linear-gradient(90deg, #70231f, #bd5143);
 }
 
+/* 調整: background=背景色・背景画像 */
 .mp {
   background: linear-gradient(90deg, #254b66, #5793b4);
 }
 
-.weapon {
-  border: 1px solid #65543a;
-  background: rgba(10, 10, 9, .7);
-  padding: 10px 14px;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--gold);
-  font-size: 11px;
-  letter-spacing: .12em;
-}
 
-.weapon .symbol {
-  font-size: 24px;
-}
 
-.hint {
-  position: absolute;
-  bottom: 100px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #a8a092;
-  font-size: 10px;
-  letter-spacing: .14em;
-  text-align: center;
-  white-space: nowrap;
-}
 
+
+
+
+/* 調整: left=左端位置 / top=上端位置 / width=横幅 / height=高さ / transform=位置移動・拡大縮小・回転 / opacity=不透明度（0=透明、1=不透明） */
 .crosshair {
   position: absolute;
   left: 50%;
@@ -174,6 +173,7 @@ canvas {
   opacity: .75;
 }
 
+/* 調整: background=背景色・背景画像 */
 .crosshair:before,
 .crosshair:after {
   content: "";
@@ -181,6 +181,7 @@ canvas {
   background: #d5c9ae;
 }
 
+/* 調整: width=横幅 / height=高さ / left=左端位置 / top=上端位置 */
 .crosshair:before {
   width: 1px;
   height: 12px;
@@ -188,6 +189,7 @@ canvas {
   top: 1px;
 }
 
+/* 調整: height=高さ / width=横幅 / top=上端位置 / left=左端位置 */
 .crosshair:after {
   height: 1px;
   width: 12px;
@@ -195,6 +197,7 @@ canvas {
   left: 1px;
 }
 
+/* 調整: z-index=重なり順 / inset=上下左右の位置 / background=背景色・背景画像 / text-align=文字揃え / transition=状態切替の時間・動き */
 #overlay {
   position: fixed;
   z-index: 10;
@@ -210,6 +213,7 @@ canvas {
   transition: opacity .35s;
 }
 
+/* 調整: max-width=最大横幅 / padding=内側余白 / border=枠線 / background=背景色・背景画像 / box-shadow=影 */
 .panel {
   max-width: 500px;
   padding: 42px 35px;
@@ -218,12 +222,14 @@ canvas {
   box-shadow: 0 0 70px #000;
 }
 
+/* 調整: font-size=文字サイズ / letter-spacing=字間 / color=文字色 */
 .eyebrow {
   font-size: 10px;
   letter-spacing: .35em;
   color: var(--gold);
 }
 
+/* 調整: font=書体・文字サイズ・太さ / letter-spacing=字間 / margin=外側余白 / color=文字色 / text-shadow=文字の影 */
 h1 {
   font: 700 clamp(34px, 6vw, 58px) Cinzel, serif;
   letter-spacing: .08em;
@@ -232,12 +238,14 @@ h1 {
   text-shadow: 0 0 22px #8d6032;
 }
 
+/* 調整: font-size=文字サイズ / letter-spacing=字間 / color=文字色 */
 .subtitle {
   font-size: 12px;
   letter-spacing: .18em;
   color: #a69a87;
 }
 
+/* 調整: height=高さ / background=背景色・背景画像 / margin=外側余白 */
 .rule {
   height: 1px;
   background: linear-gradient(
@@ -249,12 +257,14 @@ h1 {
   margin: 25px 0;
 }
 
+/* 調整: font-size=文字サイズ / line-height=行間 / color=文字色 */
 .desc {
   font-size: 12px;
   line-height: 2;
   color: #aaa49a;
 }
 
+/* 調整: margin-top=外側余白（top方向） / background=背景色・背景画像 / border=枠線 / color=文字色 / padding=内側余白 / letter-spacing=字間 / font=書体・文字サイズ・太さ / transition=状態切替の時間・動き */
 .start {
   margin-top: 25px;
   background: transparent;
@@ -262,16 +272,18 @@ h1 {
   color: var(--gold);
   padding: 14px 34px;
   letter-spacing: .2em;
-  font: 600 12px 'Noto Sans JP';
+  font: 600 12px "Noto Sans JP";
   cursor: pointer;
   transition: .2s;
 }
 
+/* 調整: background=背景色・背景画像 / color=文字色 */
 .start:hover {
   background: #c9a66b;
   color: #111;
 }
 
+/* 調整: margin-top=外側余白（top方向） / font-size=文字サイズ / color=文字色 / line-height=行間 */
 .keys {
   margin-top: 18px;
   font-size: 10px;
@@ -279,6 +291,7 @@ h1 {
   line-height: 1.9;
 }
 
+/* 調整: z-index=重なり順 / top=上端位置 / left=左端位置 / transform=位置移動・拡大縮小・回転 / font-family=書体 / color=文字色 / letter-spacing=字間 / font-size=文字サイズ / opacity=不透明度（0=透明、1=不透明） / transition=状態切替の時間・動き */
 #toast {
   position: fixed;
   z-index: 8;
@@ -294,6 +307,7 @@ h1 {
   pointer-events: none;
 }
 
+/* 調整: margin=外側余白 / padding=内側余白 / background=背景色・背景画像 / border=枠線 / color=文字色 / letter-spacing=字間 / font=書体・文字サイズ・太さ / transition=状態切替の時間・動き */
 .config {
   display: block;
   /*ENTER THE DUNGEONの下に余白を開ける*/
@@ -306,11 +320,12 @@ h1 {
   color: var(--gold);
   /*ENTER THE DUNGEONと同じフォント設定*/
   letter-spacing: .2em;
-  font: 600 12px 'Noto Sans JP';
+  font: 600 12px "Noto Sans JP";
   cursor: pointer;
   transition: .2s;
 }
 
+/* 調整: background=背景色・背景画像 / color=文字色 / border-color=枠線の色 */
 .config:hover {
   /*ENTER THE DUNGEONと同じホバー色*/
   background: var(--gold);
@@ -321,6 +336,7 @@ h1 {
 /*=========================
    CONFIGURATION OVERLAY
 =========================*/
+/* 調整: inset=上下左右の位置 / z-index=重なり順 / align-items=交差軸の配置 / justify-content=主軸の配置 / background=背景色・背景画像 / backdrop-filter=背後のぼかし等 / padding=内側余白 */
 .config-overlay {
   position: fixed;
   inset: 0;
@@ -337,6 +353,7 @@ h1 {
   display: flex;
 }
 
+/* 調整: width=横幅 / max-width=最大横幅 / max-height=最大高さ / padding=内側余白 / background=背景色・背景画像 / border=枠線 / box-shadow=影 / color=文字色 */
 .config-panel {
   width: 100%;
   max-width: 460px;
@@ -351,12 +368,14 @@ h1 {
 }
 
 /*HEADER*/
+/* 調整: justify-content=主軸の配置 / align-items=交差軸の配置 */
 .config-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
+/* 調整: font-family=書体 / font-size=文字サイズ / letter-spacing=字間 / color=文字色 */
 .config-eyebrow {
   font-family: Cinzel, serif;
   font-size: 10px;
@@ -364,6 +383,7 @@ h1 {
   color: var(--gold);
 }
 
+/* 調整: margin=外側余白 / font-family=書体 / font-size=文字サイズ / font-weight=文字の太さ / letter-spacing=字間 / color=文字色 */
 .config-header h2 {
   margin: 8px 0 0;
   font-family: Cinzel, serif;
@@ -373,6 +393,7 @@ h1 {
   color: #eee4d2;
 }
 
+/* 調整: background=背景色・背景画像 / border=枠線 / color=文字色 / font-size=文字サイズ / width=横幅 / height=高さ / transition=状態切替の時間・動き */
 .config-close {
   background: transparent;
   border: 1px solid #665237;
@@ -384,12 +405,14 @@ h1 {
   transition: .2s;
 }
 
+/* 調整: background=背景色・背景画像 / color=文字色 */
 .config-close:hover {
   background: var(--gold);
   color: #111;
 }
 
 /*DIVIDER*/
+/* 調整: height=高さ / background=背景色・背景画像 / margin=外側余白 */
 .config-divider {
   height: 1px;
   background: linear-gradient(
@@ -402,10 +425,12 @@ h1 {
 }
 
 /*SECTIONS*/
+/* 調整: margin-bottom=外側余白（bottom方向） */
 .config-section {
   margin-bottom: 26px;
 }
 
+/* 調整: font-family=書体 / font-size=文字サイズ / letter-spacing=字間 / color=文字色 / margin=外側余白 */
 .config-section h3 {
   font-family: Cinzel, serif;
   font-size: 12px;
@@ -414,6 +439,7 @@ h1 {
   margin: 0 0 18px;
 }
 
+/* 調整: justify-content=主軸の配置 / align-items=交差軸の配置 / gap=要素間隔 / margin-bottom=外側余白（bottom方向） */
 .config-item {
   display: flex;
   justify-content: space-between;
@@ -422,12 +448,14 @@ h1 {
   margin-bottom: 18px;
 }
 
+/* 調整: font-size=文字サイズ / letter-spacing=字間 / color=文字色 */
 .config-item > label:first-child {
   font-size: 11px;
   letter-spacing: .1em;
   color: #c9c2b6;
 }
 
+/* 調整: margin=外側余白 / padding-left=内側余白（left方向） / font-size=文字サイズ / letter-spacing=字間 / color=文字色 / opacity=不透明度（0=透明、1=不透明） */
 .config-status {
   margin: -8px 0 16px;
   padding-left: 2px;
@@ -438,6 +466,7 @@ h1 {
 }
 
 /*SLIDERS*/
+/* 調整: align-items=交差軸の配置 / gap=要素間隔 / width=横幅 */
 .config-slider {
   display: flex;
   align-items: center;
@@ -445,6 +474,7 @@ h1 {
   width: 190px;
 }
 
+/* 調整: flex=伸縮・基準サイズ / height=高さ / background=背景色・背景画像 */
 .config-slider input[type="range"] {
   flex: 1;
   appearance: none;
@@ -455,6 +485,7 @@ h1 {
   cursor: pointer;
 }
 
+/* 調整: width=横幅 / height=高さ / border-radius=角の丸み / background=背景色・背景画像 / border=枠線 */
 .config-slider input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
@@ -465,6 +496,7 @@ h1 {
   border: 1px solid #e8d3a5;
 }
 
+/* 調整: width=横幅 / height=高さ / border-radius=角の丸み / background=背景色・背景画像 / border=枠線 */
 .config-slider input[type="range"]::-moz-range-thumb {
   width: 12px;
   height: 12px;
@@ -473,6 +505,7 @@ h1 {
   border: 1px solid #e8d3a5;
 }
 
+/* 調整: width=横幅 / font-size=文字サイズ / color=文字色 / text-align=文字揃え */
 .config-slider span {
   width: 38px;
   font-size: 10px;
@@ -481,6 +514,7 @@ h1 {
 }
 
 /*TOGGLE SWITCH*/
+/* 調整: width=横幅 / height=高さ */
 .config-toggle {
   position: relative;
   display: inline-block;
@@ -489,12 +523,14 @@ h1 {
   flex-shrink: 0;
 }
 
+/* 調整: opacity=不透明度（0=透明、1=不透明） / width=横幅 / height=高さ */
 .config-toggle input {
   opacity: 0;
   width: 0;
   height: 0;
 }
 
+/* 調整: inset=上下左右の位置 / background=背景色・背景画像 / border=枠線 / transition=状態切替の時間・動き */
 .toggle-track {
   position: absolute;
   inset: 0;
@@ -504,6 +540,7 @@ h1 {
   transition: .2s;
 }
 
+/* 調整: width=横幅 / height=高さ / left=左端位置 / top=上端位置 / background=背景色・背景画像 / transition=状態切替の時間・動き */
 .toggle-track::before {
   content: "";
   position: absolute;
@@ -515,17 +552,20 @@ h1 {
   transition: .2s;
 }
 
+/* 調整: background=背景色・背景画像 / border-color=枠線の色 */
 .config-toggle input:checked + .toggle-track {
   background: rgba(201, 166, 107, 0.2);
   border-color: var(--gold);
 }
 
+/* 調整: transform=位置移動・拡大縮小・回転 / background=背景色・背景画像 */
 .config-toggle input:checked + .toggle-track::before {
   transform: translateX(18px);
   background: var(--gold);
 }
 
 /*RETURN BUTTON*/
+/* 調整: width=横幅 / padding=内側余白 / background=背景色・背景画像 / border=枠線 / color=文字色 / font=書体・文字サイズ・太さ / letter-spacing=字間 / transition=状態切替の時間・動き */
 .config-back {
   display: block;
   width: 100%;
@@ -533,12 +573,13 @@ h1 {
   background: transparent;
   border: 1px solid var(--gold);
   color: var(--gold);
-  font: 600 12px 'Noto Sans JP';
+  font: 600 12px "Noto Sans JP";
   letter-spacing: .2em;
   cursor: pointer;
   transition: .2s;
 }
 
+/* 調整: background=背景色・背景画像 / color=文字色 */
 .config-back:hover {
   background: var(--gold);
   color: #111;
@@ -546,21 +587,26 @@ h1 {
 
 /*MOBILE*/
 @media (max-width: 600px) {
+  /* 調整: padding=内側余白 */
   .config-panel {
     padding: 24px 20px;
   }
+  /* 調整: font-size=文字サイズ */
   .config-header h2 {
     font-size: 18px;
   }
+  /* 調整: width=横幅 */
   .config-slider {
     width: 150px;
   }
+  /* 調整: gap=要素間隔 */
   .config-item {
     gap: 12px;
   }
 }
 
 /*STATUS HUD POSITION*/
+/* 調整: top=上端位置 / left=左端位置 / width=横幅 */
 .stats {
   position: fixed;
   top: 115px;
@@ -568,38 +614,30 @@ h1 {
   width: 235px;
 }
 
-.weapon {
-  position: fixed;
-  top: 115px;
-  right: 30px;
-}
+
 
 @media (max-width: 600px) {
+  /* 調整: padding=内側余白 */
   .hud {
     padding: 17px;
   }
+  /* 調整: width=横幅 */
   .stats {
     width: 170px;
   }
-  .hint {
-    bottom: 90px;
-  }
-  .weapon {
-    padding: 8px;
-  }
+  
+  
+  /* 調整: font-size=文字サイズ */
   .chapter {
     font-size: 9px;
   }
+  /* 調整: top=上端位置 / left=左端位置 / width=横幅 */
   .stats {
     top: 100px;
     left: 17px;
     width: 170px;
   }
-  .weapon {
-    top: 100px;
-    right: 17px;
-    padding: 8px;
-  }
+  
 }
 
 /*MOBILE CONTROLS*/
@@ -608,6 +646,7 @@ h1 {
 }
 
 @media (pointer: coarse) and (max-width: 900px) {
+  /* 調整: inset=上下左右の位置 / z-index=重なり順 */
   #mobile-controls {
     display: block;
     position: fixed;
@@ -618,10 +657,10 @@ h1 {
     -webkit-user-select: none;
   }
   /*WASD-MOVEなどの説明を非表示*/
-  .keys,
-    .hint {
+  .keys {
     display: none !important;
   }
+  /* 調整: left=左端位置 / bottom=下端位置 / width=横幅 / height=高さ */
   .move-pad {
     position: absolute;
     left: 22px;
@@ -630,6 +669,7 @@ h1 {
     height: 156px;
     pointer-events: auto;
   }
+  /* 調整: width=横幅 / height=高さ / padding=内側余白 / border=枠線 / border-radius=角の丸み / background=背景色・背景画像 / color=文字色 / font-size=文字サイズ */
   .move-key {
     position: absolute;
     width: 48px;
@@ -643,38 +683,33 @@ h1 {
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
   }
+  /* 調整: background=背景色・背景画像 / color=文字色 */
   .move-key:active,
     .move-key.pressed {
     background: rgba(201, 166, 107, 0.55);
     color: #fff1d2;
   }
+  /* 調整: top=上端位置 / left=左端位置 */
   .move-key.up {
     top: 0;
     left: 54px;
   }
+  /* 調整: top=上端位置 / left=左端位置 */
   .move-key.left {
     top: 54px;
     left: 0;
   }
+  /* 調整: top=上端位置 / left=左端位置 */
   .move-key.down {
     top: 108px;
     left: 54px;
   }
+  /* 調整: top=上端位置 / left=左端位置 */
   .move-key.right {
     top: 54px;
     left: 108px;
   }
-  .look-label {
-    position: absolute;
-    right: 20px;
-    bottom: 35px;
-    padding: 10px 12px;
-    border: 1px solid rgba(201, 166, 107, 0.5);
-    background: rgba(10, 10, 9, 0.4);
-    color: rgba(201, 166, 107, 0.8);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-  }
+  
   canvas {
     touch-action: none;
   }
@@ -683,12 +718,14 @@ h1 {
 /*==================================================
    RETRO MODE — NES-inspired theme
    ==================================================*/
+/* 調整: font-family=書体 */
 body.retro-mode {
   font-family: monospace;
   image-rendering: pixelated;
 }
 
 /*タイトル画面・オーバーレイ*/
+/* 調整: font-family=書体 / letter-spacing=字間 */
 body.retro-mode #overlay,
 body.retro-mode #config-overlay {
   font-family: monospace;
@@ -696,6 +733,7 @@ body.retro-mode #config-overlay {
 }
 
 /*見出し*/
+/* 調整: font-family=書体 / text-shadow=文字の影 */
 body.retro-mode #overlay h1,
 body.retro-mode #config-overlay h1,
 body.retro-mode #config-overlay h2,
@@ -706,6 +744,7 @@ body.retro-mode #config-overlay h3 {
 }
 
 /*ボタン*/
+/* 調整: border-radius=角の丸み / font-family=書体 / box-shadow=影 */
 body.retro-mode button {
   border-radius: 0 !important;
   font-family: monospace;
@@ -714,11 +753,13 @@ body.retro-mode button {
 }
 
 /*設定項目*/
+/* 調整: font-family=書体 */
 body.retro-mode .config-item {
   font-family: monospace;
 }
 
 /*スイッチ*/
+/* 調整: border-radius=角の丸み */
 body.retro-mode .config-toggle .toggle-track {
   border-radius: 0;
 }
@@ -734,16 +775,18 @@ body.retro-mode #game canvas {
 }
 
 /*レトロ画面の色調*/
+/* 調整: filter=明るさ・色等のフィルター */
 body.retro-mode #game canvas {
   image-rendering: pixelated;
   filter: brightness(3.0) contrast(1.2) saturate(0.75);
 }
 
 /*==================================================
-   ABYSS — Retro visual enhancement
+   RUSTRATA — Retro visual enhancement
    既存のゲーム画面・操作・設定機能は維持する
    ==================================================*/
 /*ゲームを画面全体に表示*/
+/* 調整: width=横幅 / min-height=最小高さ / margin=外側余白 */
 html,
 body {
   width: 100%;
@@ -751,12 +794,14 @@ body {
   margin: 0;
 }
 
+/* 調整: background=背景色・背景画像 */
 body {
   overflow: hidden;
   background: #08070b;
 }
 
 /*Three.js の描画領域*/
+/* 調整: inset=上下左右の位置 / width=横幅 / height=高さ */
 #game {
   position: fixed;
   inset: 0;
@@ -765,6 +810,7 @@ body {
   overflow: hidden;
 }
 
+/* 調整: width=横幅 / height=高さ */
 #game canvas {
   display: block;
   width: 100%;
@@ -778,11 +824,13 @@ body.retro-mode #game canvas {
 }
 
 /*レトロモードの暗い赤紫系の色調*/
+/* 調整: background=背景色・背景画像 / color=文字色 */
 body.retro-mode {
   background: #100b13;
   color: #ded0d8;
 }
 
+/* 調整: color=文字色 / text-shadow=文字の影 */
 body.retro-mode #hud {
   color: #e4d4df;
   text-shadow: 2px 2px 0 #21131f,
@@ -790,6 +838,7 @@ body.retro-mode #hud {
 }
 
 /*画面周囲のビネット*/
+/* 調整: inset=上下左右の位置 / z-index=重なり順 / background=背景色・背景画像 */
 body.retro-mode::after {
   content: "";
   position: fixed;
@@ -805,21 +854,25 @@ body.retro-mode::after {
 }
 
 /*開始画面はゲームより手前に表示*/
+/* 調整: z-index=重なり順 */
 #overlay {
   z-index: 10;
 }
 
 /*設定画面もビネットより手前に表示*/
+/* 調整: z-index=重なり順 */
 #config-overlay {
   z-index: 20;
 }
 
 /*小さい画面でも HUD がはみ出しにくいようにする*/
 @media (max-width: 600px) {
+  /* 調整: max-width=最大横幅 */
   #hud {
     max-width: 100%;
     box-sizing: border-box;
   }
+  /* 調整: max-width=最大横幅 */
   #overlay .panel {
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
@@ -827,7 +880,8 @@ body.retro-mode::after {
 }
 
 /*Cinematic announcement shown after collecting the dungeon key*/
-#abyss-gate-announcement {
+/* 調整: inset=上下左右の位置 / z-index=重なり順 / align-items=交差軸の配置 / justify-content=主軸の配置 / background=背景色・背景画像 / opacity=不透明度（0=透明、1=不透明） / transition=状態切替の時間・動き / text-align=文字揃え */
+#rustrata-gate-announcement {
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -842,12 +896,14 @@ body.retro-mode::after {
   text-align: center;
 }
 
-#abyss-gate-announcement.visible {
+/* 調整: opacity=不透明度（0=透明、1=不透明） */
+#rustrata-gate-announcement.visible {
   opacity: 1;
   visibility: visible;
 }
 
-.abyss-gate-announcement-content {
+/* 調整: width=横幅 / padding=内側余白 / color=文字色 / text-shadow=文字の影 / font-family=書体 */
+.rustrata-gate-announcement-content {
   width: min(92vw, 850px);
   padding: 28px 18px;
   color: #f0e2c6;
@@ -855,7 +911,8 @@ body.retro-mode::after {
   font-family: inherit;
 }
 
-.abyss-gate-announcement-content h2 {
+/* 調整: margin=外側余白 / font-size=文字サイズ / letter-spacing=字間 / line-height=行間 / color=文字色 */
+.rustrata-gate-announcement-content h2 {
   margin: 20px 0 18px;
   font-size: clamp(14px, 2.4vw, 25px);
   letter-spacing: .10em;
@@ -863,7 +920,8 @@ body.retro-mode::after {
   color: #f3d4a2;
 }
 
-.abyss-gate-announcement-content p {
+/* 調整: margin=外側余白 / font-size=文字サイズ / letter-spacing=字間 / line-height=行間 / color=文字色 */
+.rustrata-gate-announcement-content p {
   margin: 0 0 20px;
   font-size: clamp(14px, 2vw, 22px);
   letter-spacing: .08em;
@@ -871,7 +929,8 @@ body.retro-mode::after {
   color: #fff6e6;
 }
 
-.abyss-gate-announcement-line {
+/* 調整: width=横幅 / height=高さ / margin=外側余白 / background=背景色・背景画像 */
+.rustrata-gate-announcement-line {
   width: min(75%, 490px);
   height: 2px;
   margin: 0 auto;
@@ -880,17 +939,21 @@ body.retro-mode::after {
 
 /*Mobile HUD stacking and reliable touch controls*/
 @media (pointer: coarse) and (max-width: 900px) {
+  /* 調整: z-index=重なり順 */
   #mobile-controls {
     z-index: 45;
   }
-  #abyss-retro-map {
+  /* 調整: z-index=重なり順 / max-width=最大横幅 / height=高さ */
+  #rustrata-retro-map {
     z-index: 20 !important;
     max-width: 32vw;
     height: auto !important;
   }
+  /* 調整: z-index=重なり順 */
   #overlay {
     z-index: 70 !important;
   }
+  /* 調整: z-index=重なり順 */
   #config-overlay {
     z-index: 80 !important;
   }
@@ -902,10 +965,9 @@ body.retro-mode::after {
 
 /*Mobile: replace the DRAG TO LOOK label with the retro minimap.*/
 @media (pointer: coarse) and (max-width: 900px) {
-  #mobile-controls .look-label {
-    display: none !important;
-  }
-  #abyss-retro-map {
+  
+  /* 調整: top=上端位置 / right=右端位置 / bottom=下端位置 / width=横幅 / height=高さ / max-height=最大高さ / z-index=重なり順 */
+  #rustrata-retro-map {
     position: fixed !important;
     top: auto !important;
     right: 20px !important;
@@ -920,13 +982,12 @@ body.retro-mode::after {
 
 /*Mobile HUD simplification: replace the weapon slot with the minimap.*/
 @media (pointer: coarse) and (max-width: 900px) {
-  .stats, .weapon {
+  .stats {
     display: none !important;
   }
-  #mobile-controls .look-label {
-    display: none !important;
-  }
-  #abyss-retro-map {
+  
+  /* 調整: top=上端位置 / right=右端位置 / bottom=下端位置 / left=左端位置 / width=横幅 / height=高さ / max-height=最大高さ / z-index=重なり順 */
+  #rustrata-retro-map {
     position: fixed !important;
     top: 100px !important;
     right: 17px !important;
@@ -944,6 +1005,7 @@ body.retro-mode::after {
    RETRO MODE — 8-bit console-inspired finishing pass
    Only applies while RETRO MODE is enabled.
    ==================================================*/
+/* 調整: filter=明るさ・色等のフィルター */
 body.retro-mode #game canvas {
   image-rendering: pixelated !important;
   image-rendering: crisp-edges !important;
@@ -951,6 +1013,7 @@ body.retro-mode #game canvas {
   filter: brightness(1.45) contrast(1.35) saturate(0.68) sepia(0.12) !important;
 }
 
+/* 調整: inset=上下左右の位置 / z-index=重なり順 / background=背景色・背景画像 */
 body.retro-mode #game::after {
   content: "";
   position: absolute;
@@ -966,25 +1029,29 @@ body.retro-mode #game::after {
         );
 }
 
+/* 調整: font-family=書体 / letter-spacing=字間 / text-shadow=文字の影 */
 body.retro-mode #hud {
   font-family: monospace;
   letter-spacing: 0.045em;
   text-shadow: 2px 2px 0 #120d1b !important;
 }
 
-body.retro-mode #abyss-retro-map {
+/* 調整: border=枠線 / border-radius=角の丸み / box-shadow=影 */
+body.retro-mode #rustrata-retro-map {
   border: 4px solid #8b7587 !important;
   border-radius: 0 !important;
   box-shadow: 4px 4px 0 #09070e, inset 0 0 0 2px #211727 !important;
   image-rendering: pixelated !important;
 }
 
+/* 調整: border-radius=角の丸み / box-shadow=影 */
 body.retro-mode #mobile-controls .move-key {
   border-radius: 0 !important;
   box-shadow: 3px 3px 0 #0a0711 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   body.retro-mode #game::after {
     opacity: 0.5;
   }
@@ -992,6 +1059,7 @@ body.retro-mode #mobile-controls .move-key {
 
 /*Mobile CONFIG: keep the dialog fixed horizontally while allowing vertical scroll.*/
 @media (pointer: coarse) and (max-width: 900px) {
+  /* 調整: width=横幅 / max-width=最大横幅 */
   #config-overlay {
     box-sizing: border-box;
     width: 100%;
@@ -1000,6 +1068,7 @@ body.retro-mode #mobile-controls .move-key {
     overscroll-behavior-x: none;
     touch-action: pan-y;
   }
+  /* 調整: width=横幅 / max-width=最大横幅 / min-width=最小横幅 */
   #config-overlay .config-panel {
     box-sizing: border-box;
     width: 100%;
@@ -1010,16 +1079,19 @@ body.retro-mode #mobile-controls .move-key {
     overscroll-behavior-x: none;
     touch-action: pan-y;
   }
+  /* 調整: min-width=最小横幅 / max-width=最大横幅 */
   #config-overlay .config-item,
     #config-overlay .config-section,
     #config-overlay .config-header {
     min-width: 0;
     max-width: 100%;
   }
+  /* 調整: min-width=最小横幅 */
   #config-overlay .config-item > label:first-child {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* 調整: min-width=最小横幅 / max-width=最大横幅 */
   #config-overlay .config-slider {
     min-width: 0;
     max-width: 55%;
@@ -1029,10 +1101,11 @@ body.retro-mode #mobile-controls .move-key {
 
 /*Mobile RETRO minimap: directly beneath the objective / relic instruction.*/
 @media (pointer: coarse) and (max-width: 900px) {
-  body.retro-mode #abyss-retro-map {
+  /* 調整: top=上端位置 / right=右端位置 / bottom=下端位置 / left=左端位置 / width=横幅 / height=高さ */
+  body.retro-mode #rustrata-retro-map {
     position: fixed !important;
-    top: var(--abyss-mobile-map-top, 110px) !important;
-    right: var(--abyss-mobile-map-right, 17px) !important;
+    top: var(--rustrata-mobile-map-top, 110px) !important;
+    right: var(--rustrata-mobile-map-right, 17px) !important;
     bottom: auto !important;
     left: auto !important;
     width: min(124px, 31vw) !important;
@@ -1042,7 +1115,8 @@ body.retro-mode #mobile-controls .move-key {
 }
 
 /*Exit via server-side session invalidation.*/
-.abyss-logout {
+/* 調整: margin=外側余白 / width=横幅 / color=文字色 / font-size=文字サイズ / letter-spacing=字間 / z-index=重なり順 */
+.rustrata-logout {
   display: block;
   margin: 16px auto 0;
   width: max-content;
@@ -1055,7 +1129,8 @@ body.retro-mode #mobile-controls .move-key {
   z-index: 2;
 }
 
-.abyss-logout:hover,.abyss-logout:focus-visible {
+/* 調整: color=文字色 */
+.rustrata-logout:hover,.rustrata-logout:focus-visible {
   color: #fff0d5;
 }
 
@@ -1065,7 +1140,8 @@ body.retro-mode #mobile-controls .move-key {
 }
 
 @media (pointer: coarse) and (max-width: 900px) {
-  body.abyss-playing #mobile-game-config {
+  /* 調整: align-items=交差軸の配置 / justify-content=主軸の配置 / right=右端位置 / bottom=下端位置 / z-index=重なり順 / min-height=最小高さ / min-width=最小横幅 / padding=内側余白 / color=文字色 / background=背景色・背景画像 / border=枠線 / border-radius=角の丸み / box-shadow=影 / font=書体・文字サイズ・太さ / letter-spacing=字間 */
+  body.rustrata-playing #mobile-game-config {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1081,11 +1157,12 @@ body.retro-mode #mobile-controls .move-key {
     border: 2px solid #c9a66b;
     border-radius: 6px;
     box-shadow: 0 3px 14px #000b;
-    font: 700 13px 'Noto Sans JP', sans-serif;
+    font: 700 13px "Noto Sans JP", sans-serif;
     letter-spacing: .12em;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+  /* 調整: background=背景色・背景画像 / color=文字色 */
   #mobile-game-config:active {
     background: #5d442d;
     color: white;
@@ -1098,6 +1175,7 @@ body.retro-mode #mobile-controls .move-key {
   overscroll-behavior: contain;
 }
 
+/* 調整: min-width=最小横幅 / max-height=最大高さ */
 #config-overlay .config-panel {
   min-width: 0;
   max-height: calc(100vh - 40px);
@@ -1110,11 +1188,13 @@ body.retro-mode #mobile-controls .move-key {
 }
 
 @media (max-width: 900px) {
+  /* 調整: padding=内側余白 */
   #config-overlay {
     padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
              max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     touch-action: pan-y;
   }
+  /* 調整: width=横幅 / padding=内側余白 / max-height=最大高さ */
   #config-overlay .config-panel {
     width: min(100%, 460px);
     padding: 22px 18px;
@@ -1127,13 +1207,16 @@ body.retro-mode #mobile-controls .move-key {
     touch-action: pan-y !important;
     overscroll-behavior-y: contain;
   }
+  /* 調整: min-width=最小横幅 */
   #config-overlay .config-item, #config-overlay .config-section {
     min-width: 0;
   }
 }
 
 /* CONFIG: touch-friendly language switch, matching the existing dark fantasy UI. */
+/* 調整: margin-bottom=外側余白（bottom方向） */
 .config-language-section { margin-bottom: 24px; }
+/* 調整: min-width=最小横幅 / max-width=最大横幅 / min-height=最小高さ / padding=内側余白 / color=文字色 / border=枠線 / border-radius=角の丸み / background-color=背景色 / font=書体・文字サイズ・太さ */
 #config-language {
   min-width: 145px;
   max-width: 52%;
@@ -1143,31 +1226,39 @@ body.retro-mode #mobile-controls .move-key {
   border: 1px solid #80684b;
   border-radius: 3px;
   background-color: #171712;
-  font: 600 13px 'Noto Sans JP', sans-serif;
+  font: 600 13px "Noto Sans JP", sans-serif;
   cursor: pointer;
 }
 #config-language:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* 調整: font-size=文字サイズ / line-height=行間 / color=文字色 / margin=外側余白 */
 .config-language-hint { font-size: 11px; line-height: 1.8; color: #ada395; margin: -3px 0 8px; }
 @media(max-width:420px) {
+  /* 調整: min-width=最小横幅 / max-width=最大横幅 */
   #config-language { min-width: 122px; max-width: 55%; }
+  /* 調整: gap=要素間隔 */
   .config-language-section .config-item { gap: 8px; }
 }
 
 /* Keep volume sliders and values fully inside narrow phone dialogs. */
+/* 調整: min-width=最小横幅 */
 #config-overlay .config-slider input[type="range"] { min-width: 0; }
 #config-overlay .config-slider span { flex-shrink: 0; }
 @media (max-width: 420px) {
+  /* 調整: width=横幅 / gap=要素間隔 */
   #config-overlay .config-slider { width: min(150px, 48%); gap: 6px; }
+  /* 調整: gap=要素間隔 */
   #config-overlay .config-item { gap: 10px; }
 }
 
 
 /* Long translated HUD/title copy must remain readable on compact screens. */
+/* 調整: max-width=最大横幅 / line-height=行間 */
 .hud .objective {
   max-width: min(42vw, 290px);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
+/* 調整: width=横幅 */
 #overlay .panel {
   width: min(500px, calc(100vw - 28px));
 }
@@ -1176,21 +1267,27 @@ body.retro-mode #mobile-controls .move-key {
 #overlay .keys {
   overflow-wrap: anywhere;
 }
+/* 調整: letter-spacing=字間 */
 #overlay .keys { letter-spacing: .035em; }
 @media (max-width: 600px) {
+  /* 調整: max-width=最大横幅 / font-size=文字サイズ */
   .hud .objective { max-width: 46vw; font-size: 10px; }
+  /* 調整: padding=内側余白 */
   #overlay .panel { padding: 28px 19px; }
+  /* 調整: font-size=文字サイズ / letter-spacing=字間 */
   #overlay .subtitle { font-size: 10px; letter-spacing: .11em; }
+  /* 調整: font-size=文字サイズ */
   #overlay .desc { font-size: 11px; }
 }
 
 /* RETRO MODE (PC): anchor the minimap beneath the OBJECTIVE text, not on top of it.
    Mobile's existing objective-aligned positioning is retained separately. */
 @media not all and (pointer: coarse) {
-  body.retro-mode #abyss-retro-map {
+  /* 調整: top=上端位置 / right=右端位置 / bottom=下端位置 / left=左端位置 / width=横幅 / height=高さ */
+  body.retro-mode #rustrata-retro-map {
     position: fixed !important;
-    top: var(--abyss-desktop-map-top, 115px) !important;
-    right: var(--abyss-desktop-map-right, 30px) !important;
+    top: var(--rustrata-desktop-map-top, 115px) !important;
+    right: var(--rustrata-desktop-map-right, 30px) !important;
     bottom: auto !important;
     left: auto !important;
     width: 160px !important;
@@ -1200,10 +1297,11 @@ body.retro-mode #mobile-controls .move-key {
 }
 /* Also cover desktop browsers emulating a coarse pointer at widths above 900px. */
 @media (min-width: 901px) {
-  body.retro-mode #abyss-retro-map {
+  /* 調整: top=上端位置 / right=右端位置 / bottom=下端位置 / left=左端位置 / width=横幅 / height=高さ */
+  body.retro-mode #rustrata-retro-map {
     position: fixed !important;
-    top: var(--abyss-desktop-map-top, 115px) !important;
-    right: var(--abyss-desktop-map-right, 30px) !important;
+    top: var(--rustrata-desktop-map-top, 115px) !important;
+    right: var(--rustrata-desktop-map-right, 30px) !important;
     bottom: auto !important;
     left: auto !important;
     width: 160px !important;
@@ -1218,22 +1316,23 @@ body.retro-mode #mobile-controls .move-key {
    dark vignette closing from the outer screen inwards.
    Only CSS gradients and small transforms; no extra WebGL lights.
    ================================================== */
-@property --abyss-shadow-radius {
-  syntax: '<length>';
+@property --rustrata-shadow-radius {
+  syntax: "<length>";
   inherits: false;
   initial-value: 2500px;
 }
-@property --abyss-flood-radius {
-  syntax: '<length>';
+@property --rustrata-flood-radius {
+  syntax: "<length>";
   inherits: false;
   initial-value: 1px;
 }
 
 /* The black filter closes in, while its opacity rises. Smooth shadow edges. */
-#abyss-darkness-curtain {
-  --abyss-shadow-radius: 2500px;
-  --abyss-shadow-start: 2500px;
-  --abyss-shadow-duration: 4700ms;
+/* 調整: --rustrata-shadow-radius=このカスタム変数を参照する表示・演出に反映 / --rustrata-shadow-start=このカスタム変数を参照する表示・演出に反映 / --rustrata-shadow-duration=このカスタム変数を参照する表示・演出に反映 / inset=上下左右の位置 / z-index=重なり順 / opacity=不透明度（0=透明、1=不透明） / background=背景色・背景画像 */
+#rustrata-darkness-curtain {
+  --rustrata-shadow-radius: 2500px;
+  --rustrata-shadow-start: 2500px;
+  --rustrata-shadow-duration: 4700ms;
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -1241,47 +1340,59 @@ body.retro-mode #mobile-controls .move-key {
   opacity: 0;
   background: radial-gradient(circle at 50% 50%,
     rgba(0, 0, 0, .015) 0px,
-    rgba(0, 0, 0, .035) calc(var(--abyss-shadow-radius) * .31),
-    rgba(0, 0, 0, .22) calc(var(--abyss-shadow-radius) * .60),
-    rgba(0, 0, 0, .67) calc(var(--abyss-shadow-radius) * .83),
-    rgba(0, 0, 0, 1) var(--abyss-shadow-radius));
+    rgba(0, 0, 0, .035) calc(var(--rustrata-shadow-radius) * .31),
+    rgba(0, 0, 0, .22) calc(var(--rustrata-shadow-radius) * .60),
+    rgba(0, 0, 0, .67) calc(var(--rustrata-shadow-radius) * .83),
+    rgba(0, 0, 0, 1) var(--rustrata-shadow-radius));
 }
-#abyss-darkness-curtain.abyss-darkness-closing {
-  animation: abyss-shadow-closes var(--abyss-shadow-duration) cubic-bezier(.35,.04,.68,1) forwards;
+/* 調整: animation=アニメーションの名前・時間 */
+#rustrata-darkness-curtain.rustrata-darkness-closing {
+  animation: rustrata-shadow-closes var(--rustrata-shadow-duration) cubic-bezier(.35,.04,.68,1) forwards;
 }
 /* The entire scene also dims very gradually while the edges close in. */
-#abyss-darkness-curtain::after {
-  content: '';
+/* 調整: inset=上下左右の位置 / background=背景色・背景画像 / opacity=不透明度（0=透明、1=不透明） */
+#rustrata-darkness-curtain::after {
+  content: "";
   position: absolute;
   inset: 0;
   background: #000;
   opacity: 0;
 }
-#abyss-darkness-curtain.abyss-darkness-closing::after {
-  animation: abyss-shadow-veil var(--abyss-shadow-duration) ease-in forwards;
+/* 調整: animation=アニメーションの名前・時間 */
+#rustrata-darkness-curtain.rustrata-darkness-closing::after {
+  animation: rustrata-shadow-veil var(--rustrata-shadow-duration) ease-in forwards;
 }
-@keyframes abyss-shadow-veil {
+@keyframes rustrata-shadow-veil {
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   0% { opacity: 0; }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   45% { opacity: .08; }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   100% { opacity: .45; }
 }
-#abyss-darkness-curtain.abyss-darkness-complete {
+/* 調整: animation=アニメーションの名前・時間 / opacity=不透明度（0=透明、1=不透明） / background=背景色・背景画像 */
+#rustrata-darkness-curtain.rustrata-darkness-complete {
   animation: none;
   opacity: 1;
   background: #000;
 }
-@keyframes abyss-shadow-closes {
-  0% { --abyss-shadow-radius: var(--abyss-shadow-start); opacity: 0; }
+@keyframes rustrata-shadow-closes {
+  /* 調整: --rustrata-shadow-radius=このカスタム変数を参照する表示・演出に反映 / opacity=不透明度（0=透明、1=不透明） */
+  0% { --rustrata-shadow-radius: var(--rustrata-shadow-start); opacity: 0; }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   12% { opacity: .32; }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   55% { opacity: .86; }
-  100% { --abyss-shadow-radius: 0px; opacity: 1; }
+  /* 調整: --rustrata-shadow-radius=このカスタム変数を参照する表示・演出に反映 / opacity=不透明度（0=透明、1=不透明） */
+  100% { --rustrata-shadow-radius: 0px; opacity: 1; }
 }
 
 /* All lighting originates at the projected center of the ACTUAL relic. */
-#abyss-relic-radiance {
-  --abyss-flash-x: 50%;
-  --abyss-flash-y: 50%;
-  --abyss-victory-rays-ms: 3400ms;
+/* 調整: --rustrata-flash-x=このカスタム変数を参照する表示・演出に反映 / --rustrata-flash-y=このカスタム変数を参照する表示・演出に反映 / --rustrata-victory-rays-ms=このカスタム変数を参照する表示・演出に反映 / z-index=重なり順 / inset=上下左右の位置 */
+#rustrata-relic-radiance {
+  --rustrata-flash-x: 50%;
+  --rustrata-flash-y: 50%;
+  --rustrata-victory-rays-ms: 3400ms;
   position: fixed;
   z-index: 90;
   inset: 0;
@@ -1291,11 +1402,12 @@ body.retro-mode #mobile-controls .move-key {
   mix-blend-mode: screen;
 }
 /* Near-core fog blooms before the rays; a slow, pale white glow. */
-#abyss-relic-radiance::before {
-  content: '';
+/* 調整: inset=上下左右の位置 / background=背景色・背景画像 / opacity=不透明度（0=透明、1=不透明） / transform=位置移動・拡大縮小・回転 / transition=状態切替の時間・動き */
+#rustrata-relic-radiance::before {
+  content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 37vmin 40vmin at var(--abyss-flash-x) var(--abyss-flash-y),
+  background: radial-gradient(ellipse 37vmin 40vmin at var(--rustrata-flash-x) var(--rustrata-flash-y),
     rgba(255, 255, 255, .86) 0%,
     rgba(240, 249, 255, .55) 7%,
     rgba(228, 240, 255, .25) 19%,
@@ -1305,15 +1417,17 @@ body.retro-mode #mobile-controls .move-key {
   transform: scale(.55);
   transition: opacity 1600ms ease-in, transform 2500ms ease-out;
 }
-#abyss-relic-radiance.abyss-relic-core-awake::before {
+/* 調整: opacity=不透明度（0=透明、1=不透明） / transform=位置移動・拡大縮小・回転 */
+#rustrata-relic-radiance.rustrata-relic-core-awake::before {
   opacity: .88;
   transform: scale(1.35);
 }
 /* Torch-like, fluttering soft WHITE flame, distinct from other orange torches. */
-#abyss-relic-radiance .abyss-relic-core {
+/* 調整: top=上端位置 / left=左端位置 / width=横幅 / height=高さ / z-index=重なり順 / transform=位置移動・拡大縮小・回転 / opacity=不透明度（0=透明、1=不透明） / background=背景色・背景画像 / border-radius=角の丸み / filter=明るさ・色等のフィルター */
+#rustrata-relic-radiance .rustrata-relic-core {
   position: absolute;
-  top: var(--abyss-flash-y);
-  left: var(--abyss-flash-x);
+  top: var(--rustrata-flash-y);
+  left: var(--rustrata-flash-x);
   width: 90px;
   height: 112px;
   z-index: 3;
@@ -1326,13 +1440,15 @@ body.retro-mode #mobile-controls .move-key {
   border-radius: 55% 45% 49% 51% / 80% 71% 29% 20%;
   filter: drop-shadow(0 0 15px rgba(236,249,255,.74));
 }
-#abyss-relic-radiance.abyss-relic-core-awake .abyss-relic-core {
-  animation: abyss-core-awaken 1400ms cubic-bezier(.18,.55,.25,1) forwards,
-             abyss-core-breathe 1450ms ease-in-out 1400ms infinite alternate;
+/* 調整: animation=アニメーションの名前・時間 */
+#rustrata-relic-radiance.rustrata-relic-core-awake .rustrata-relic-core {
+  animation: rustrata-core-awaken 1400ms cubic-bezier(.18,.55,.25,1) forwards,
+             rustrata-core-breathe 1450ms ease-in-out 1400ms infinite alternate;
 }
-#abyss-relic-radiance .abyss-relic-core::before,
-#abyss-relic-radiance .abyss-relic-core::after {
-  content: '';
+/* 調整: bottom=下端位置 / left=左端位置 / width=横幅 / height=高さ / border-radius=角の丸み / background=背景色・背景画像 / transform-origin=変形の基準点 / animation=アニメーションの名前・時間 */
+#rustrata-relic-radiance .rustrata-relic-core::before,
+#rustrata-relic-radiance .rustrata-relic-core::after {
+  content: "";
   position: absolute;
   bottom: 30%;
   left: 43%;
@@ -1342,9 +1458,10 @@ body.retro-mode #mobile-controls .move-key {
   background: radial-gradient(ellipse at 52% 79%, rgba(255,255,255,.96),
        rgba(246,251,255,.82) 30%, rgba(215,235,255,.17) 62%, transparent 82%);
   transform-origin: 50% 94%;
-  animation: abyss-flame-tongue 1550ms ease-in-out infinite alternate;
+  animation: rustrata-flame-tongue 1550ms ease-in-out infinite alternate;
 }
-#abyss-relic-radiance .abyss-relic-core::after {
+/* 調整: left=左端位置 / bottom=下端位置 / height=高さ / width=横幅 / animation-duration=アニメーションの時間 */
+#rustrata-relic-radiance .rustrata-relic-core::after {
   left: 22%;
   bottom: 28%;
   height: 63px;
@@ -1352,7 +1469,8 @@ body.retro-mode #mobile-controls .move-key {
   animation-delay: -790ms;
   animation-duration: 1910ms;
 }
-#abyss-relic-radiance .abyss-relic-core-halo {
+/* 調整: left=左端位置 / top=上端位置 / width=横幅 / height=高さ / transform=位置移動・拡大縮小・回転 / background=背景色・背景画像 */
+#rustrata-relic-radiance .rustrata-relic-core-halo {
   position: absolute;
   left: 50%; top: 62%;
   width: 260px; height: 260px;
@@ -1360,81 +1478,100 @@ body.retro-mode #mobile-controls .move-key {
   background: radial-gradient(circle, rgba(255,255,255,.9) 0%,
     rgba(245,252,255,.50) 18%, rgba(227,242,255,.2) 37%, transparent 74%);
 }
-@keyframes abyss-core-awaken {
+@keyframes rustrata-core-awaken {
+  /* 調整: opacity=不透明度（0=透明、1=不透明） / transform=位置移動・拡大縮小・回転 */
   from { opacity: 0; transform: translate(-50%, -53%) scale(.35); }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） / transform=位置移動・拡大縮小・回転 */
   to { opacity: .98; transform: translate(-50%, -53%) scale(1.1); }
 }
-@keyframes abyss-core-breathe {
+@keyframes rustrata-core-breathe {
+  /* 調整: transform=位置移動・拡大縮小・回転 / opacity=不透明度（0=透明、1=不透明） */
   from { transform: translate(-50%, -53%) scale(1.05) rotate(-2deg); opacity: .87; }
+  /* 調整: transform=位置移動・拡大縮小・回転 / opacity=不透明度（0=透明、1=不透明） */
   to { transform: translate(-50%, -53%) scale(1.19) rotate(2deg); opacity: 1; }
 }
-@keyframes abyss-flame-tongue {
+@keyframes rustrata-flame-tongue {
+  /* 調整: transform=位置移動・拡大縮小・回転 / opacity=不透明度（0=透明、1=不透明） */
   from { transform: rotate(-7deg) scale(.90, .94); opacity: .63; }
+  /* 調整: transform=位置移動・拡大縮小・回転 / opacity=不透明度（0=透明、1=不透明） */
   to { transform: rotate(8deg) scale(1.12, 1.13); opacity: .97; }
 }
 /* Soft conic rays leak from the core, tapering away at a great distance. */
-#abyss-relic-radiance .abyss-relic-rays {
+/* 調整: inset=上下左右の位置 / z-index=重なり順 / background=背景色・背景画像 / opacity=不透明度（0=透明、1=不透明） */
+#rustrata-relic-radiance .rustrata-relic-rays {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: repeating-conic-gradient(from -5deg at var(--abyss-flash-x) var(--abyss-flash-y),
+  background: repeating-conic-gradient(from -5deg at var(--rustrata-flash-x) var(--rustrata-flash-y),
     rgba(246,251,255,0) 0deg,
     rgba(252,254,255,.12) 3deg,
     rgba(255,255,255,.70) 5deg,
     rgba(240,248,255,.19) 9deg,
     transparent 19deg,
     transparent 27deg);
-  -webkit-mask-image: radial-gradient(circle at var(--abyss-flash-x) var(--abyss-flash-y),
+  -webkit-mask-image: radial-gradient(circle at var(--rustrata-flash-x) var(--rustrata-flash-y),
     #000 0%, rgba(0,0,0,.94) 23%, rgba(0,0,0,.57) 54%, transparent 91%);
-  mask-image: radial-gradient(circle at var(--abyss-flash-x) var(--abyss-flash-y),
+  mask-image: radial-gradient(circle at var(--rustrata-flash-x) var(--rustrata-flash-y),
     #000 0%, rgba(0,0,0,.94) 23%, rgba(0,0,0,.57) 54%, transparent 91%);
-  clip-path: circle(0px at var(--abyss-flash-x) var(--abyss-flash-y));
+  clip-path: circle(0px at var(--rustrata-flash-x) var(--rustrata-flash-y));
   opacity: 0;
 }
-#abyss-relic-radiance.abyss-relic-radiance-expand .abyss-relic-rays {
-  animation: abyss-soft-rays var(--abyss-victory-rays-ms) cubic-bezier(.17,.45,.37,1) forwards;
+/* 調整: animation=アニメーションの名前・時間 */
+#rustrata-relic-radiance.rustrata-relic-radiance-expand .rustrata-relic-rays {
+  animation: rustrata-soft-rays var(--rustrata-victory-rays-ms) cubic-bezier(.17,.45,.37,1) forwards;
 }
-@keyframes abyss-soft-rays {
-  0% { opacity: .08; clip-path: circle(0px at var(--abyss-flash-x) var(--abyss-flash-y)); }
+@keyframes rustrata-soft-rays {
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
+  0% { opacity: .08; clip-path: circle(0px at var(--rustrata-flash-x) var(--rustrata-flash-y)); }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   40% { opacity: .48; }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   75% { opacity: .75; }
-  100% { opacity: .88; clip-path: circle(160vmax at var(--abyss-flash-x) var(--abyss-flash-y)); }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
+  100% { opacity: .88; clip-path: circle(160vmax at var(--rustrata-flash-x) var(--rustrata-flash-y)); }
 }
 
 /* Soft white mist expanding from the relic's core. NO sharp-edged disk. */
-#abyss-relic-flash {
-  --abyss-flash-x: 50%;
-  --abyss-flash-y: 50%;
-  --abyss-victory-flash-ms: 4200ms;
-  --abyss-flood-radius: 1px;
-  --abyss-flood-max: 3500px;
+/* 調整: --rustrata-flash-x=このカスタム変数を参照する表示・演出に反映 / --rustrata-flash-y=このカスタム変数を参照する表示・演出に反映 / --rustrata-victory-flash-ms=このカスタム変数を参照する表示・演出に反映 / --rustrata-flood-radius=このカスタム変数を参照する表示・演出に反映 / --rustrata-flood-max=このカスタム変数を参照する表示・演出に反映 / inset=上下左右の位置 / z-index=重なり順 / opacity=不透明度（0=透明、1=不透明） / background=背景色・背景画像 */
+#rustrata-relic-flash {
+  --rustrata-flash-x: 50%;
+  --rustrata-flash-y: 50%;
+  --rustrata-victory-flash-ms: 4200ms;
+  --rustrata-flood-radius: 1px;
+  --rustrata-flood-max: 3500px;
   position: fixed;
   inset: 0;
   z-index: 92;
   pointer-events: none;
   opacity: .70;
-  background: radial-gradient(circle at var(--abyss-flash-x) var(--abyss-flash-y),
+  background: radial-gradient(circle at var(--rustrata-flash-x) var(--rustrata-flash-y),
     #fff 0px,
-    #fff calc(var(--abyss-flood-radius) * .42),
-    rgba(255,255,255,.94) calc(var(--abyss-flood-radius) * .62),
-    rgba(255,255,255,.64) calc(var(--abyss-flood-radius) * .83),
-    rgba(255,255,255,.23) calc(var(--abyss-flood-radius) * .97),
-    rgba(255,255,255,0) var(--abyss-flood-radius));
+    #fff calc(var(--rustrata-flood-radius) * .42),
+    rgba(255,255,255,.94) calc(var(--rustrata-flood-radius) * .62),
+    rgba(255,255,255,.64) calc(var(--rustrata-flood-radius) * .83),
+    rgba(255,255,255,.23) calc(var(--rustrata-flood-radius) * .97),
+    rgba(255,255,255,0) var(--rustrata-flood-radius));
 }
-#abyss-relic-flash.abyss-relic-flash-expand {
-  animation: abyss-soft-white-flood var(--abyss-victory-flash-ms) cubic-bezier(.64,.02,.40,1) forwards;
+/* 調整: animation=アニメーションの名前・時間 */
+#rustrata-relic-flash.rustrata-relic-flash-expand {
+  animation: rustrata-soft-white-flood var(--rustrata-victory-flash-ms) cubic-bezier(.64,.02,.40,1) forwards;
 }
-#abyss-relic-flash.abyss-relic-flash-complete {
+/* 調整: animation=アニメーションの名前・時間 / opacity=不透明度（0=透明、1=不透明） / background=背景色・背景画像 */
+#rustrata-relic-flash.rustrata-relic-flash-complete {
   animation: none;
   opacity: 1;
   background: #fff;
 }
-@keyframes abyss-soft-white-flood {
-  0% { --abyss-flood-radius: 1px; opacity: .75; }
+@keyframes rustrata-soft-white-flood {
+  /* 調整: --rustrata-flood-radius=このカスタム変数を参照する表示・演出に反映 / opacity=不透明度（0=透明、1=不透明） */
+  0% { --rustrata-flood-radius: 1px; opacity: .75; }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） */
   50% { opacity: .90; }
-  100% { --abyss-flood-radius: var(--abyss-flood-max); opacity: 1; }
+  /* 調整: --rustrata-flood-radius=このカスタム変数を参照する表示・演出に反映 / opacity=不透明度（0=透明、1=不透明） */
+  100% { --rustrata-flood-radius: var(--rustrata-flood-max); opacity: 1; }
 }
-.abyss-ending-panel {
+/* 調整: width=横幅 / padding=内側余白 / border=枠線 / background=背景色・背景画像 / box-shadow=影 / text-align=文字揃え / color=文字色 / animation=アニメーションの名前・時間 */
+.rustrata-ending-panel {
   width: min(88vw, 580px);
   box-sizing: border-box;
   padding: 48px 28px;
@@ -1443,104 +1580,129 @@ body.retro-mode #mobile-controls .move-key {
   box-shadow: 0 0 85px #000;
   text-align: center;
   color: #efe7db;
-  animation: abyss-ending-appear 700ms ease-out both;
+  animation: rustrata-ending-appear 700ms ease-out both;
 }
-.abyss-ending-panel h1 {
-  font: 700 clamp(28px, 5vw, 54px) Cinzel, 'Noto Sans JP', serif;
+/* 調整: font=書体・文字サイズ・太さ / line-height=行間 */
+.rustrata-ending-panel h1 {
+  font: 700 clamp(28px, 5vw, 54px) Cinzel, "Noto Sans JP", serif;
   overflow-wrap: anywhere;
   line-height: 1.35;
 }
-.abyss-ending-panel p {
-  font: 400 14px/2 'Noto Sans JP', sans-serif;
+/* 調整: font=書体・文字サイズ・太さ / color=文字色 / margin=外側余白 */
+.rustrata-ending-panel p {
+  font: 400 14px/2 "Noto Sans JP", sans-serif;
   color: #cec2b0;
   margin: 18px auto 28px;
 }
-.abyss-ending-panel .config { margin: 20px auto 0; }
-.abyss-ending-ornament { font-size: 27px; color: #d9b27b; }
-.abyss-game-over-panel { border-color: #663d40; background: #09080bec; }
-.abyss-game-over-panel h1 { color: #dca19b; text-shadow: 0 0 27px #632e33; }
-.abyss-game-over-panel .abyss-ending-ornament { color: #8e555a; }
-.abyss-victory-panel h1 { color: #f5e2ab; text-shadow: 0 0 27px #977747; }
-@keyframes abyss-ending-appear {
+/* 調整: margin=外側余白 */
+.rustrata-ending-panel .config { margin: 20px auto 0; }
+/* 調整: font-size=文字サイズ / color=文字色 */
+.rustrata-ending-ornament { font-size: 27px; color: #d9b27b; }
+/* 調整: border-color=枠線の色 / background=背景色・背景画像 */
+.rustrata-game-over-panel { border-color: #663d40; background: #09080bec; }
+/* 調整: color=文字色 / text-shadow=文字の影 */
+.rustrata-game-over-panel h1 { color: #dca19b; text-shadow: 0 0 27px #632e33; }
+/* 調整: color=文字色 */
+.rustrata-game-over-panel .rustrata-ending-ornament { color: #8e555a; }
+/* 調整: color=文字色 / text-shadow=文字の影 */
+.rustrata-victory-panel h1 { color: #f5e2ab; text-shadow: 0 0 27px #977747; }
+@keyframes rustrata-ending-appear {
+  /* 調整: opacity=不透明度（0=透明、1=不透明） / transform=位置移動・拡大縮小・回転 */
   from { opacity: 0; transform: translateY(14px); }
+  /* 調整: opacity=不透明度（0=透明、1=不透明） / transform=位置移動・拡大縮小・回転 */
   to { opacity: 1; transform: translateY(0); }
 }
 @media (max-width: 600px) {
-  .abyss-ending-panel { padding: 32px 18px; }
-  .abyss-ending-panel p { font-size: 12px; }
+  /* 調整: padding=内側余白 */
+  .rustrata-ending-panel { padding: 32px 18px; }
+  /* 調整: font-size=文字サイズ */
+  .rustrata-ending-panel p { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .abyss-ending-panel { animation: none; }
+  /* 調整: animation=アニメーションの名前・時間 */
+  .rustrata-ending-panel { animation: none; }
 }
 
 /* Victory text appears on PURE WHITE, not over the relic or dungeon.
    Preserve the original dark GAME OVER screen as-is. */
-#overlay.abyss-victory-white {
+/* 調整: background=背景色・背景画像 / color=文字色 / transition=状態切替の時間・動き */
+#overlay.rustrata-victory-white {
   background: #ffffff !important;
   color: #37312b;
   transition: none;
 }
-#overlay.abyss-victory-white .abyss-victory-panel {
+/* 調整: background=背景色・背景画像 / border=枠線 / box-shadow=影 / color=文字色 */
+#overlay.rustrata-victory-white .rustrata-victory-panel {
   background: transparent;
   border: 0;
   box-shadow: none;
   color: #37312b;
 }
-#overlay.abyss-victory-white .abyss-victory-panel h1 {
+/* 調整: color=文字色 / text-shadow=文字の影 */
+#overlay.rustrata-victory-white .rustrata-victory-panel h1 {
   color: #927448;
   text-shadow: none;
 }
-#overlay.abyss-victory-white .abyss-victory-panel p {
+/* 調整: color=文字色 */
+#overlay.rustrata-victory-white .rustrata-victory-panel p {
   color: #49453f;
 }
-#overlay.abyss-victory-white .abyss-ending-ornament {
+/* 調整: color=文字色 */
+#overlay.rustrata-victory-white .rustrata-ending-ornament {
   color: #ac8d5b;
 }
-#overlay.abyss-victory-white #return-title {
+/* 調整: color=文字色 / border=枠線 / background=背景色・背景画像 */
+#overlay.rustrata-victory-white #return-title {
   color: #775a32;
   border: 1px solid #a78c64;
   background: #ffffff;
 }
-#overlay.abyss-victory-white #return-title:hover {
+/* 調整: background=背景色・背景画像 / color=文字色 */
+#overlay.rustrata-victory-white #return-title:hover {
   background: #a78c64;
   color: #ffffff;
 }
-body.abyss-victory-complete .hud,
-body.abyss-victory-complete .vignette,
-body.abyss-victory-complete .grain,
-body.abyss-victory-complete #abyss-key-quest-hud {
+body.rustrata-victory-complete .hud,
+body.rustrata-victory-complete .vignette,
+body.rustrata-victory-complete .grain,
+body.rustrata-victory-complete #rustrata-key-quest-hud {
   visibility: hidden !important;
 }
 /* Accessibility: gently crossfade instead of oscillating or showing spokes. */
 @media (prefers-reduced-motion: reduce) {
-  #abyss-relic-radiance.abyss-relic-core-awake .abyss-relic-core {
-    animation: abyss-core-awaken 1400ms ease-out forwards;
+  /* 調整: animation=アニメーションの名前・時間 */
+  #rustrata-relic-radiance.rustrata-relic-core-awake .rustrata-relic-core {
+    animation: rustrata-core-awaken 1400ms ease-out forwards;
   }
-  #abyss-relic-radiance .abyss-relic-core::before,
-  #abyss-relic-radiance .abyss-relic-core::after { animation: none; }
-  #abyss-relic-radiance.abyss-relic-radiance-expand .abyss-relic-rays {
+  /* 調整: animation=アニメーションの名前・時間 */
+  #rustrata-relic-radiance .rustrata-relic-core::before,
+  #rustrata-relic-radiance .rustrata-relic-core::after { animation: none; }
+  /* 調整: animation=アニメーションの名前・時間 / opacity=不透明度（0=透明、1=不透明） */
+  #rustrata-relic-radiance.rustrata-relic-radiance-expand .rustrata-relic-rays {
     animation: none;
     opacity: 0;
   }
 }
 
-/* 2026-11-14 — Preserve Rustrata's mixed-case spelling in RETRO MODE. */
+/* 2026-11-14 — Preserve RusTrata's mixed-case spelling in RETRO MODE. */
 body.retro-mode #overlay h1 { text-transform: none; }
 
 
 /* 2026-11-14 | Keep the game's title in true mixed case as well.
    RETRO MODE intentionally preserves its pixel-style monospace UI. */
+/* 調整: font-family=書体 / font-weight=文字の太さ / letter-spacing=字間 */
 .hud .brand,
 body:not(.retro-mode) #overlay h1 {
-  font-family: 'Cormorant Garamond', 'EB Garamond', 'Palatino Linotype', Georgia, serif;
+  font-family: "Cormorant Garamond", "EB Garamond", "Palatino Linotype", Georgia, serif;
   font-weight: 600;
   font-style: normal;
   font-variant: normal;
   letter-spacing: .035em;
   text-transform: none;
 }
+/* 調整: font-family=書体 / font-weight=文字の太さ / letter-spacing=字間 */
 body:not(.retro-mode) #overlay .subtitle {
-  font-family: 'Marcellus', 'Palatino Linotype', Georgia, serif;
+  font-family: "Marcellus", "Palatino Linotype", Georgia, serif;
   font-weight: 400;
   letter-spacing: .055em;
   font-variant: normal;
@@ -1552,8 +1714,10 @@ body.retro-mode #overlay .subtitle { text-transform: none; }
 
 
 /* 2026-11-15 | MAP 01 / MAP 02 selector (available before entering). */
-.abyss-map-selection { display:flex; gap:10px; justify-content:center; margin:19px auto 4px; }
-.abyss-map-choice {
+/* 調整: gap=要素間隔 / justify-content=主軸の配置 / margin=外側余白 */
+.rustrata-map-selection { display:flex; gap:10px; justify-content:center; margin:19px auto 4px; }
+/* 調整: flex=伸縮・基準サイズ / max-width=最大横幅 / min-width=最小横幅 / align-items=交差軸の配置 / justify-content=主軸の配置 / padding=内側余白 / gap=要素間隔 / border=枠線 / background=背景色・背景画像 / color=文字色 / font=書体・文字サイズ・太さ / letter-spacing=字間 / transition=状態切替の時間・動き */
+.rustrata-map-choice {
   flex:1 1 0; max-width:205px; min-width:0; box-sizing:border-box;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   padding:10px 8px; gap:3px; text-decoration:none;
@@ -1561,20 +1725,33 @@ body.retro-mode #overlay .subtitle { text-transform: none; }
   color:#c4b0a5; font:700 11px/1.5 monospace; letter-spacing:.08em;
   transition:background .2s,border-color .2s,color .2s;
 }
-.abyss-map-choice small { font-size:10px; font-weight:400; letter-spacing:0; }
-.abyss-map-choice.active { border-color:#d1a66a; color:#ffe3aa; background:rgba(92,49,51,.39); }
-.abyss-map-choice:hover, .abyss-map-choice:focus-visible { border-color:#fa9bd6; color:#ffe2f1; }
-body[data-abyss-map="2"] #overlay .panel { border-color:#8f447c; background:rgba(19,6,22,.88); }
-body[data-abyss-map="2"] .abyss-map-choice.active { border-color:#f28ccf; color:#ffe2f1; background:rgba(116,35,91,.52); }
-body[data-abyss-map="2"] #overlay { background:radial-gradient(ellipse at center,rgba(48,10,43,.55),rgba(6,0,10,.96)); }
-body[data-abyss-map="2"] .config-panel { border-color:#8e4677; }
+/* 調整: font-size=文字サイズ / font-weight=文字の太さ / letter-spacing=字間 */
+.rustrata-map-choice small { font-size:10px; font-weight:400; letter-spacing:0; }
+/* 調整: border-color=枠線の色 / color=文字色 / background=背景色・背景画像 */
+.rustrata-map-choice.active { border-color:#d1a66a; color:#ffe3aa; background:rgba(92,49,51,.39); }
+/* 調整: border-color=枠線の色 / color=文字色 */
+.rustrata-map-choice:hover, .rustrata-map-choice:focus-visible { border-color:#fa9bd6; color:#ffe2f1; }
+/* 調整: border-color=枠線の色 / background=背景色・背景画像 */
+body[data-rustrata-map="2"] #overlay .panel { border-color:#8f447c; background:rgba(19,6,22,.88); }
+/* 調整: border-color=枠線の色 / color=文字色 / background=背景色・背景画像 */
+body[data-rustrata-map="2"] .rustrata-map-choice.active { border-color:#f28ccf; color:#ffe2f1; background:rgba(116,35,91,.52); }
+/* 調整: background=背景色・背景画像 */
+body[data-rustrata-map="2"] #overlay { background:radial-gradient(ellipse at center,rgba(48,10,43,.55),rgba(6,0,10,.96)); }
+/* 調整: border-color=枠線の色 */
+body[data-rustrata-map="2"] .config-panel { border-color:#8e4677; }
 @media (max-height:690px) {
+  /* 調整: padding=内側余白 */
   #overlay { overflow-y:auto; padding:14px 0; box-sizing:border-box; }
+  /* 調整: padding-top=内側余白（top方向） / padding-bottom=内側余白（bottom方向） */
   #overlay .panel { padding-top:18px; padding-bottom:18px; }
-  .abyss-map-selection { margin-top:10px; }
+  /* 調整: margin-top=外側余白（top方向） */
+  .rustrata-map-selection { margin-top:10px; }
 }
 @media (max-width:430px) {
-  .abyss-map-selection { gap:6px; }
-  .abyss-map-choice { padding:8px 4px; font-size:10px; }
-  .abyss-map-choice small { font-size:9px; }
+  /* 調整: gap=要素間隔 */
+  .rustrata-map-selection { gap:6px; }
+  /* 調整: padding=内側余白 / font-size=文字サイズ */
+  .rustrata-map-choice { padding:8px 4px; font-size:10px; }
+  /* 調整: font-size=文字サイズ */
+  .rustrata-map-choice small { font-size:9px; }
 }

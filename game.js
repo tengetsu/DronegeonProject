@@ -5,7 +5,7 @@ try {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 }
 catch (primaryError) {
-    console.warn('ABYSS: jsDelivr failed, trying unpkg.', primaryError);
+    console.warn('RUSTRATA: jsDelivr failed, trying unpkg.', primaryError);
     try {
         THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
     }
@@ -32,7 +32,7 @@ const configBack = document.querySelector('#config-back');
 const mobileGameConfigButton = document.querySelector('#mobile-game-config');
 function syncMobileGameConfigButton() {
     const canOpen = gameStarted && !won && !configOpen;
-    document.body.classList.toggle('abyss-playing', canOpen);
+    document.body.classList.toggle('rustrata-playing', canOpen);
     mobileGameConfigButton.setAttribute('aria-expanded', String(configOpen));
 }
 // Configuration Sliders
@@ -46,14 +46,20 @@ const ambientEffectsInput = document.querySelector('#ambient-effects');
 const highResolutionInput = document.querySelector('#high-resolution');
 // Start in a low-cost rendering mode; HIGH RESOLUTION can be enabled manually.
 highResolutionInput.checked = false;
-const ABYSS_MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
-const ABYSS_MAX_FPS = ABYSS_MOBILE ? 20 : 24;
-const ABYSS_IDLE_FPS = 4;
+const RUSTRATA_MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
+// 通常探索時の描画FPS上限（スマホ : PC）。高くすると滑らかになるが負荷が増える。
+const RUSTRATA_MAX_FPS = RUSTRATA_MOBILE ? 20 : 24;
+// 待機時FPS。小さいほど省電力。
+const RUSTRATA_IDLE_FPS = 4;
 // Increase smoothness only when approaching the relic, to limit CPU/GPU impact.
-const ABYSS_RELIC_NEAR_FPS = ABYSS_MOBILE ? 30 : 36;
+// 遺物に近づいた時の描画FPS上限（スマホ : PC）。
+const RUSTRATA_RELIC_NEAR_FPS = RUSTRATA_MOBILE ? 30 : 36;
+// 遺物の回転速度（rad/秒）。大きいほど速い。
 const RELIC_SPIN_RADIANS_PER_SECOND = 1.1; // was 0.6; constant-speed rotation
-const ABYSS_RENDER_WIDTH = ABYSS_MOBILE ? 720 : 960;
-const ABYSS_RENDER_HEIGHT = ABYSS_MOBILE ? 480 : 540;
+// 低負荷モードの基準描画幅（px、スマホ : PC）。
+const RUSTRATA_RENDER_WIDTH = RUSTRATA_MOBILE ? 720 : 960;
+// 低負荷モードの基準描画高（px、スマホ : PC）。
+const RUSTRATA_RENDER_HEIGHT = RUSTRATA_MOBILE ? 480 : 540;
 const retroModeInput = document.querySelector('#retro-mode');
 // Slider Value Labels
 const masterVolumeValue = document.querySelector('#master-volume-value');
@@ -63,9 +69,13 @@ const resolutionStatus = document.querySelector('#resolution-status');
 // ==================================================
 // Configuration Settings
 // ==================================================
+// 明るさの初期倍率。1.0が基準。
 let brightnessMultiplier = 1.0;
-let glowMultiplier = 1.0;
+
+// BGM初期音量（0〜1）。
+
 let masterVolume = 0.8;
+// 効果音初期音量（0〜1）。
 let sfxVolume = 0.8;
 // Background music: save BGM/Live-at-hisomine_-July-2026.mp3.
 // Audio is served through the authenticated PHP endpoint: asset.php?file=bgm.
@@ -75,7 +85,7 @@ dungeonBgm.loop = true;
 dungeonBgm.preload = 'auto';
 dungeonBgm.volume = masterVolume;
 dungeonBgm.addEventListener('error', () => {
-    console.warn('ABYSS: BGM could not be loaded. Check the BGM folder and filename.');
+    console.warn('RUSTRATA: BGM could not be loaded. Check the BGM folder and filename.');
 });
 function syncMasterVolume() {
     dungeonBgm.volume = Math.max(0, Math.min(1, masterVolume));
@@ -85,18 +95,19 @@ function startDungeonBgm() {
     if (!dungeonBgm.paused)
         return;
     dungeonBgm.play().catch(error => {
-        console.warn('ABYSS: BGM playback was blocked or the file could not be decoded.', error);
+        console.warn('RUSTRATA: BGM playback was blocked or the file could not be decoded.', error);
     });
 }
 let soundEffectsEnabled = true;
 // The sealed wall moves only when all five keys have been collected.
 // Unlike footsteps, this one-shot SE has no walking echo or 3x gain.
 // The Wall Moves.mp3: 80% quieter than the unscaled SFX level (20% remaining).
+// 封印壁が動く音の音量倍率。0.2はSFX音量の20%。
 const WALL_MOVES_VOLUME_SCALE = 0.2;
 const wallMovesSe = new Audio('asset.php?file=wall');
 wallMovesSe.preload = 'auto';
 wallMovesSe.addEventListener('error', () => {
-    console.warn('ABYSS: Wall movement SE could not be loaded. Check ./SE/The Wall Moves.mp3');
+    console.warn('RUSTRATA: Wall movement SE could not be loaded. Check ./SE/The Wall Moves.mp3');
 });
 function playWallMovesSe() {
     if (!soundEffectsEnabled || sfxVolume <= 0)
@@ -105,7 +116,7 @@ function playWallMovesSe() {
     wallMovesSe.pause();
     wallMovesSe.currentTime = 0;
     wallMovesSe.play().catch(error => {
-        console.warn('ABYSS: Wall movement SE playback failed.', error);
+        console.warn('RUSTRATA: Wall movement SE playback failed.', error);
     });
 }
 // Walking SE: place the MP3 in ./SE/ next to index.html.
@@ -119,25 +130,14 @@ const retroWalkingSe = new Audio('asset.php?file=walk');
 retroWalkingSe.preload = 'metadata';
 retroWalkingSe.loop = false;
 retroWalkingSe.addEventListener('ended', stopRetroFootstep);
-retroWalkingSe.addEventListener('error', () => console.warn('ABYSS: RETRO footstep failed:', retroWalkingSe.error));
+retroWalkingSe.addEventListener('error', () => console.warn('RUSTRATA: RETRO footstep failed:', retroWalkingSe.error));
 walkingSe.loop = false;
 walkingSe.addEventListener('error', () => {
-    console.warn('ABYSS: Walking SE failed:', walkingSe.error, 'Check asset.php?file=walk after login.');
+    console.warn('RUSTRATA: Walking SE failed:', walkingSe.error, 'Check asset.php?file=walk after login.');
 });
-// SOUND EFFECTS controls footstep volume independently of MASTER VOLUME.
-// Web Audio gain allows boosting the original SE above HTMLAudioElement's
-// volume limit of 1.0. Only the walking SE is amplified; BGM is unchanged.
-const WALKING_SE_GAIN = 3.0;
-// Subtle stone-dungeon echo. Tune these constants to taste.
-// Delay: time until the first reflection; feedback: number/strength of repeats;
-// wet: reflected sound volume compared with the original footstep.
-const WALKING_ECHO_DELAY = 0.21; // seconds
-const WALKING_ECHO_FEEDBACK = 0.24; // 0..less than 1
-const WALKING_ECHO_WET = 0.50; // echo mix
-let walkingAudioContext = null;
-let walkingGainNode = null;
+// 足音はHTMLAudioで再生し、SOUND EFFECTSの音量で制御する。
 let retroFootstepTimer = null;
-let retroWalkingGainNode = null;
+// RETROの1歩の足音再生上限（ミリ秒）。
 const RETRO_FOOTSTEP_MS = 1000;
 // Direct HTMLAudio playback avoids muted output when WebAudio is suspended.
 // Use independent players for continuous 3D steps and short RETRO steps.
@@ -163,24 +163,24 @@ function update3DWalkingSe(isMoving) {
     if (walkingSe.paused) {
         prepareWalkingAudio();
         walkingSe.play().catch(error => {
-            console.warn('ABYSS: Walking SE playback failed.', error);
+            console.warn('RUSTRATA: Walking SE playback failed.', error);
         });
     }
 }
-// Resume Web Audio during an actual click/tap/key event, required on mobile.
-function unlockAbyssAudio() {
+// スマホでも操作時に足音の音量設定を同期する。
+function syncRusTrataAudioOnInput() {
     try {
         prepareWalkingAudio();
     }
     catch (error) {
-        console.warn('ABYSS audio initialization:', error);
+        console.warn('RUSTRATA audio initialization:', error);
     }
 }
-document.addEventListener('pointerdown', unlockAbyssAudio, { capture: true });
-document.addEventListener('keydown', unlockAbyssAudio, { capture: true });
+document.addEventListener('pointerdown', syncRusTrataAudioOnInput, { capture: true });
+document.addEventListener('keydown', syncRusTrataAudioOnInput, { capture: true });
 // RETRO MODE: use the existing shared walking audio, with no overlapping voices.
 // Do not restart a footstep that is still playing; let it finish naturally.
-// The shared Web Audio route retains the 3x gain, echo and SFX volume control.
+// 足音はSFX音量に従う。
 function stopRetroFootstep() {
     if (retroFootstepTimer !== null) {
         clearTimeout(retroFootstepTimer);
@@ -207,31 +207,38 @@ function playRetroFootstep() {
     catch (error) { /* wait for metadata */ }
     retroFootstepTimer = setTimeout(stopRetroFootstep, RETRO_FOOTSTEP_MS);
     retroWalkingSe.play().catch(error => {
-        console.warn('ABYSS: RETRO walking SE playback failed.', error);
+        console.warn('RUSTRATA: RETRO walking SE playback failed.', error);
         stopRetroFootstep();
     });
 }
+// 影表示の初期値（true=ON、false=OFF）。
 let shadowsEnabled = true;
+// 発光効果の初期値（true=ON、false=OFF）。
 let bloomEnabled = false;
+// 環境演出の初期値（true=ON、false=OFF）。
 let ambientEffectsEnabled = false;
-let retroModeEnabled = localStorage.getItem('abyss-retro-mode') === 'true';
+// RETRO MODEの保存キー。旧キーは参照せず、新規保存はRusTrata名で統一する。
+let retroModeEnabled = localStorage.getItem('rustrata-retro-mode') === 'true';
 // Dungeon variation must be known before the scene, fog and lamps initialize.
-const MAP_VARIANT = document.body.dataset.abyssMap === '2' ? 2 : 1;
+const MAP_VARIANT = document.body.dataset.rustrataMap === '2' ? 2 : 1;
 const IS_VIOLET_ALTAR = MAP_VARIANT === 2;
 // ==================================================
 // Scene
 // ==================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(IS_VIOLET_ALTAR ? 0x18081f : 0x09070d);
+// 霧：第2引数=霧の開始距離、第3引数=完全に霧に包まれる距離。
 scene.fog = new THREE.Fog(IS_VIOLET_ALTAR ? 0x18081f : 0x09070d, 3.5, 16.0);
 // ==================================================
 // Camera
 // ==================================================
 // Wall footprint is one 2.3 x 2.3 world-unit grid cell; do not stretch the camera or relic.
+// マップ1マスのワールド座標幅。壁・床・移動・衝突判定に連動。
 const MAP_CELL = 2.3;
 // Both variants share navigation, five-key quest, 3D/RETRO renderers and collision.
 // Keep this grid as the source of truth for all world / minimap dimensions.
-let ABYSS_MAP = IS_VIOLET_ALTAR ? [
+// MAP 02 / MAP 01の地形。#=壁、.=通路、S=開始、K=封印壁、E=遺物。行の長さを揃えること。
+let RUSTRATA_MAP = IS_VIOLET_ALTAR ? [
     "###############",
     "#S#.......#...#",
     "#.#.###.#.#.#.#",
@@ -272,10 +279,10 @@ let ABYSS_MAP = IS_VIOLET_ALTAR ? [
     "#.............#",
     "###############",
 ];
-const MAP_ROWS = ABYSS_MAP.length;
-const MAP_COLS = ABYSS_MAP[0].length;
-if (!ABYSS_MAP.every(row => row.length === MAP_COLS)) {
-    throw new Error('ABYSS_MAP must be rectangular.');
+const MAP_ROWS = RUSTRATA_MAP.length;
+const MAP_COLS = RUSTRATA_MAP[0].length;
+if (!RUSTRATA_MAP.every(row => row.length === MAP_COLS)) {
+    throw new Error('RUSTRATA_MAP must be rectangular.');
 }
 const MAP_GRID_ORIGIN = (MAP_COLS - 1) / 2; // 7 for the 15-column map
 const MAP_WORLD_WIDTH = MAP_COLS * MAP_CELL;
@@ -285,7 +292,9 @@ const MAP_WORLD_CENTER_X = -MAP_CELL / 2;
 const MAP_WORLD_CENTER_Z = MAP_WORLD_CENTER_X - (MAP_ROWS - MAP_COLS) * MAP_CELL / 2;
 // 1.0 = original view; 0.80 = approximately 25% wider horizontal view.
 // Adjust toward 0.70 for more width or toward 1.0 for less width.
+// 水平視野の倍率。小さくすると横の視野が広がる。
 const CAMERA_HORIZONTAL_PROJECTION_SCALE = 1.0;
+// カメラ：第1引数=縦視野角（度）、第3・4引数=近端・遠端描画距離。
 const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.1, 100);
 camera.projectionMatrix.elements[0] *= CAMERA_HORIZONTAL_PROJECTION_SCALE;
 camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
@@ -303,15 +312,18 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
 renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.0; // 描画全体の露出倍率。
 mount.appendChild(renderer.domElement);
 // ==================================================
 // Lighting
 // ==================================================
+// 半球光：空色・地面色・光量。第3引数を増やすと全体が明るくなる。
 const hemisphere = new THREE.HemisphereLight(0x665b70, 0x29232f, 0.72);
 scene.add(hemisphere);
+// 環境光：色・強度。第2引数を増やすと陰影の暗部が明るくなる。
 const ambient = new THREE.AmbientLight(0x71647c, 0.42);
 scene.add(ambient);
+// プレイヤー光源：色、光量、到達距離、減衰係数。
 const playerLamp = new THREE.PointLight(IS_VIOLET_ALTAR ? 0xd98bbf : 0xffb477, 2.6, 12.0, 1.8);
 scene.add(playerLamp);
 // Reference uses a single warm lamp and torch lights, without a strong fill light.
@@ -416,14 +428,16 @@ block(MAP_WORLD_CENTER_X, 1.8, MAP_WORLD_CENTER_Z + outerEdgeZ, MAP_WORLD_WIDTH 
 const EXIT_CELLS = [];
 for (let gz = 0; gz < MAP_ROWS; gz++) {
     for (let gx = 0; gx < MAP_COLS; gx++) {
-        if (ABYSS_MAP[gz][gx] === 'E') EXIT_CELLS.push({gx, gz});
+        if (RUSTRATA_MAP[gz][gx] === 'E') EXIT_CELLS.push({gx, gz});
     }
 }
-if (EXIT_CELLS.length !== 1) throw new Error('ABYSS_MAP must have exactly one E cell.');
+if (EXIT_CELLS.length !== 1) throw new Error('RUSTRATA_MAP must have exactly one E cell.');
 const EXIT_CELL = EXIT_CELLS[0];
+// 封印壁の座標（gx,gz：0始まり、MAP 02 / MAP 01）。
 const GATE_CELL = IS_VIOLET_ALTAR ? { gx: 7, gz: 14 } : { gx: 12, gz: 11 };
 let sealedGate = null;
 // All five key locations are fixed (grid coordinates, zero-based).
+// 鍵の配置（MAP 02 / MAP 01）。地形と重ならない通路に設定する。
 const KEY_CELLS = IS_VIOLET_ALTAR ? [
     { gx: 3, gz: 1 },
     { gx: 13, gz: 1 },
@@ -438,12 +452,13 @@ const KEY_CELLS = IS_VIOLET_ALTAR ? [
     { gx: 6, gz: 13 }
 ];
 for (const { gx, gz } of KEY_CELLS) {
-    if (ABYSS_MAP[gz]?.[gx] !== '.') {
+    if (RUSTRATA_MAP[gz]?.[gx] !== '.') {
         throw new Error(`Invalid key placement at X=${gx}, Y=${gz}`);
     }
 }
 let collectedKeyCount = 0, gateUnlocked = false;
 // Five-key quest HUD. The countdown starts only after the key at (3,1).
+// 最初の鍵取得後の制限時間（ミリ秒）。変更時はABOUTとHUDの説明も更新する。
 const KEY_QUEST_DURATION_MS = 10 * 60 * 1000;
 let keyQuestDeadline = null;
 let keyQuestRemainingMs = KEY_QUEST_DURATION_MS;
@@ -452,34 +467,34 @@ let keyQuestRemainingMs = KEY_QUEST_DURATION_MS;
 let endingState = null;
 const keyQuestStyle = document.createElement('style');
 keyQuestStyle.textContent = `
-#abyss-key-quest-hud { position:relative; top:auto; bottom:auto; left:auto; margin-top:12px; width:max-content; z-index:35;
+#rustrata-key-quest-hud { position:relative; top:auto; bottom:auto; left:auto; margin-top:12px; width:max-content; z-index:35;
   display:none; align-items:center; gap:14px; padding:9px 12px;
   background:rgba(13,9,22,.88); border:2px solid #806071;
   box-shadow:3px 3px 0 #030205; color:#f3db9b;
   font-family:monospace; font-weight:bold; font-size:17px;
   letter-spacing:1px; pointer-events:none; }
 .stats { display:none !important; }
-#abyss-key-quest-hud .abyss-key-icon { color:#f6c55c; font-size:22px; }
-#abyss-key-quest-hud .abyss-key-timer { font-variant-numeric:tabular-nums; color:#e8dfd0; }
-#abyss-key-quest-hud .abyss-key-timer.warning { color:#ff7777; }
+#rustrata-key-quest-hud .rustrata-key-icon { color:#f6c55c; font-size:22px; }
+#rustrata-key-quest-hud .rustrata-key-timer { font-variant-numeric:tabular-nums; color:#e8dfd0; }
+#rustrata-key-quest-hud .rustrata-key-timer.warning { color:#ff7777; }
 @media (max-width:900px) and (pointer:coarse) {
-  #abyss-key-quest-hud { position:relative; top:auto; bottom:auto; left:auto; margin-top:10px; padding:7px 9px;
+  #rustrata-key-quest-hud { position:relative; top:auto; bottom:auto; left:auto; margin-top:10px; padding:7px 9px;
     gap:10px; font-size:14px; }
-  #abyss-key-quest-hud .abyss-key-icon { font-size:19px; }
+  #rustrata-key-quest-hud .rustrata-key-icon { font-size:19px; }
 }`;
 document.head.appendChild(keyQuestStyle);
 const keyQuestHud = document.createElement('div');
-keyQuestHud.id = 'abyss-key-quest-hud';
+keyQuestHud.id = 'rustrata-key-quest-hud';
 keyQuestHud.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Keys collected and time remaining' : '取得した鍵の数と残り時間');
-keyQuestHud.innerHTML = '<span class="abyss-key-count"><span class="abyss-key-icon">🗝</span> ×<span id="abyss-key-count-value">0</span><span style="opacity:.65">/5</span></span><span class="abyss-key-timer" id="abyss-key-timer">10:00</span>';
+keyQuestHud.innerHTML = '<span class="rustrata-key-count"><span class="rustrata-key-icon">🗝</span> ×<span id="rustrata-key-count-value">0</span><span style="opacity:.65">/5</span></span><span class="rustrata-key-timer" id="rustrata-key-timer">10:00</span>';
 // Place the quest HUD directly below CHAPTER I on desktop and mobile.
 const chapterHeading = document.querySelector('.chapter');
 if (chapterHeading)
     chapterHeading.insertAdjacentElement('afterend', keyQuestHud);
 else
     document.body.appendChild(keyQuestHud);
-const keyCountValue = document.getElementById('abyss-key-count-value');
-const keyTimerValue = document.getElementById('abyss-key-timer');
+const keyCountValue = document.getElementById('rustrata-key-count-value');
+const keyTimerValue = document.getElementById('rustrata-key-timer');
 function updateKeyQuestHud() {
     keyQuestHud.style.display = gameStarted && !won ? 'flex' : 'none';
     keyCountValue.textContent = String(collectedKeyCount);
@@ -498,11 +513,11 @@ function updateKeyQuestHud() {
 const mapWorldX = gx => (MAP_GRID_ORIGIN - gx) * MAP_CELL;
 const mapWorldZ = gz => (MAP_GRID_ORIGIN - gz) * MAP_CELL;
 // Each '#' in the reference map becomes a real 3D wall and a collider.
-for (let gz = 0; gz < ABYSS_MAP.length; gz++) {
-    for (let gx = 0; gx < ABYSS_MAP[gz].length; gx++) {
-        if (ABYSS_MAP[gz][gx] === '#' || ABYSS_MAP[gz][gx] === 'K') {
+for (let gz = 0; gz < RUSTRATA_MAP.length; gz++) {
+    for (let gx = 0; gx < RUSTRATA_MAP[gz].length; gx++) {
+        if (RUSTRATA_MAP[gz][gx] === '#' || RUSTRATA_MAP[gz][gx] === 'K') {
             const wall = block(mapWorldX(gx) - MAP_CELL / 2, 1.15, mapWorldZ(gz) - MAP_CELL / 2, MAP_CELL, 2.3, MAP_CELL, stone);
-            if (ABYSS_MAP[gz][gx] === 'K')
+            if (RUSTRATA_MAP[gz][gx] === 'K')
                 sealedGate = wall;
         }
     }
@@ -511,7 +526,7 @@ for (let gz = 0; gz < ABYSS_MAP.length; gz++) {
 // Reference-sketch floor and ceiling: cracked, uneven stone slabs.
 // Kept separate from walls/colliders so movement and minimap stay intact.
 // ==================================================
-function abyssSlabTexture(ceiling = false) {
+function rustrataSlabTexture(ceiling = false) {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
     canvas.height = 128;
@@ -575,28 +590,28 @@ function abyssSlabTexture(ceiling = false) {
     texture.minFilter = THREE.NearestFilter;
     return texture;
 }
-const abyssFloorSlabs = new THREE.MeshStandardMaterial({
-    map: abyssSlabTexture(false), color: IS_VIOLET_ALTAR ? 0xbf629e : 0xb5a2a0,
+const rustrataFloorSlabs = new THREE.MeshStandardMaterial({
+    map: rustrataSlabTexture(false), color: IS_VIOLET_ALTAR ? 0xbf629e : 0xb5a2a0,
     roughness: 0.48, metalness: 0.04, emissive: 0x120807,
     flatShading: true
 });
-const abyssCeilingSlabs = new THREE.MeshStandardMaterial({
-    map: abyssSlabTexture(true), color: IS_VIOLET_ALTAR ? 0x8b467c : 0x92858a,
+const rustrataCeilingSlabs = new THREE.MeshStandardMaterial({
+    map: rustrataSlabTexture(true), color: IS_VIOLET_ALTAR ? 0x8b467c : 0x92858a,
     roughness: 0.95, emissive: 0x090507, flatShading: true
 });
-const abyssFloorGeo = new THREE.BoxGeometry(MAP_CELL - 0.01, 0.055, MAP_CELL - 0.01);
-const abyssCeilingGeo = new THREE.BoxGeometry(MAP_CELL - 0.01, 0.085, MAP_CELL - 0.01);
-for (let gz = 0; gz < ABYSS_MAP.length; gz++) {
-    for (let gx = 0; gx < ABYSS_MAP[gz].length; gx++) {
-        if (ABYSS_MAP[gz][gx] === '#' || ABYSS_MAP[gz][gx] === 'K')
+const rustrataFloorGeo = new THREE.BoxGeometry(MAP_CELL - 0.01, 0.055, MAP_CELL - 0.01);
+const rustrataCeilingGeo = new THREE.BoxGeometry(MAP_CELL - 0.01, 0.085, MAP_CELL - 0.01);
+for (let gz = 0; gz < RUSTRATA_MAP.length; gz++) {
+    for (let gx = 0; gx < RUSTRATA_MAP[gz].length; gx++) {
+        if (RUSTRATA_MAP[gz][gx] === '#' || RUSTRATA_MAP[gz][gx] === 'K')
             continue;
         const wx = mapWorldX(gx) - MAP_CELL / 2;
         const wz = mapWorldZ(gz) - MAP_CELL / 2;
-        const floorTile = new THREE.Mesh(abyssFloorGeo, abyssFloorSlabs);
+        const floorTile = new THREE.Mesh(rustrataFloorGeo, rustrataFloorSlabs);
         floorTile.position.set(wx, 0.002, wz);
         floorTile.receiveShadow = true;
         scene.add(floorTile);
-        const ceilingTile = new THREE.Mesh(abyssCeilingGeo, abyssCeilingSlabs);
+        const ceilingTile = new THREE.Mesh(rustrataCeilingGeo, rustrataCeilingSlabs);
         ceilingTile.position.set(wx, 2.355, wz);
         ceilingTile.receiveShadow = true;
         scene.add(ceilingTile);
@@ -626,7 +641,7 @@ function torch(gx, gz, wallSide = null) {
         { side: 'south', dx: 0, dz: 1, wx: 0, wz: -1 },
         { side: 'west', dx: -1, dz: 0, wx: 1, wz: 0 }
     ];
-    const isWall = n => ABYSS_MAP[gz + n.dz]?.[gx + n.dx] === '#';
+    const isWall = n => RUSTRATA_MAP[gz + n.dz]?.[gx + n.dx] === '#';
     // Existing torches keep their original automatic selection. New torches
     // can request a specific wall face so they do not move to a nearby wall.
     const wall = wallSide
@@ -641,11 +656,11 @@ function torch(gx, gz, wallSide = null) {
     const wallSurfaceOffset = MAP_CELL / 2 - 0.01;
     const wx = cx + wall.wx * wallSurfaceOffset;
     const wz = cz + wall.wz * wallSurfaceOffset;
-    const y = 1.65;
+    const y = 1.65; // 松明の取り付け高さ（ワールド座標）。
     // Local +Z points away from the wall.
     const group = new THREE.Group();
     // Compact wall torch: 30% of the original model, anchored at the same wall height.
-    const torchScale = 0.30;
+    const torchScale = 0.30; // 松明モデルの大きさ倍率。
     group.position.set(wx, y * (1 - torchScale) - 0.30, wz);
     group.rotation.y = Math.atan2(nx, nz);
     group.scale.setScalar(torchScale);
@@ -658,14 +673,6 @@ function torch(gx, gz, wallSide = null) {
     });
     const wood = new THREE.MeshStandardMaterial({
         color: IS_VIOLET_ALTAR ? 0x60273a : 0x513323, roughness: 0.95
-    });
-    const outerFire = new THREE.MeshBasicMaterial({
-        color: IS_VIOLET_ALTAR ? 0xe0439a : 0xff7028, transparent: true, opacity: 0.88,
-        depthWrite: false
-    });
-    const innerFire = new THREE.MeshBasicMaterial({
-        color: IS_VIOLET_ALTAR ? 0xffa6dd : 0xffd078, transparent: true, opacity: 0.95,
-        depthWrite: false
     });
     const add = (geometry, material, x, yy, z) => {
         const mesh = new THREE.Mesh(geometry, material);
@@ -749,6 +756,7 @@ function torch(gx, gz, wallSide = null) {
     }
     scene.add(group);
     // Warm light stays close to the wall torch, retaining the dark mood.
+    // 松明の光源：MAP02/01の色と光量、到達距離、減衰。
     const light = new THREE.PointLight(IS_VIOLET_ALTAR ? 0xe44bb6 : 0xff8a42, IS_VIOLET_ALTAR ? 3.1 : 2.6, 6.5, 2);
     light.position.set(wx + nx * (0.45 * torchScale), y + 0.83 * torchScale - 0.30, wz + nz * (0.45 * torchScale));
     light.castShadow = false;
@@ -757,6 +765,7 @@ function torch(gx, gz, wallSide = null) {
 }
 // Torches are placed on corridor junctions and bends as well as along the route.
 // Coordinates are MAP grid cells; each location is a walkable tile.
+// 松明の配置座標（MAP 02 / MAP 01、0始まり）。
 const TORCH_CELLS = IS_VIOLET_ALTAR ? [
     [1, 1], [3, 1], [7, 1], [11, 1], [13, 3], [1, 5],
     [5, 5], [11, 5], [7, 7], [13, 7], [3, 9], [9, 9],
@@ -777,6 +786,7 @@ const torches = TORCH_CELLS.map(([gx, gz]) => torch(gx, gz));
 // The two adjusted placements are documented below because:
 // - X15,Y7 west: the adjacent west tile is another wall (not visible).
 // - X9,Y6 south: that cell is a corridor, not a wall.
+// MAP 01の追加松明（x,yは1始まり、faceは壁面方向）。
 const EXTRA_WALL_TORCHES = [
     { x: 2,  y: 15, face: 'south' },
     { x: 4,  y: 15, face: 'south' },
@@ -802,7 +812,7 @@ const EXTRA_WALL_TORCHES = [
 function torchOnWall({x, y, face}) {
     const wallX = x - 1;
     const wallY = y - 1;
-    if (ABYSS_MAP[wallY]?.[wallX] !== '#') {
+    if (RUSTRATA_MAP[wallY]?.[wallX] !== '#') {
         throw new Error(`Torch mount (${x}, ${y}) is not a wall.`);
     }
     const offsets = {
@@ -815,7 +825,7 @@ function torchOnWall({x, y, face}) {
     if (!offset) throw new Error(`Unsupported torch wall face: ${face}`);
     const gx = wallX + offset.dx;
     const gz = wallY + offset.dz;
-    const neighbor = ABYSS_MAP[gz]?.[gx];
+    const neighbor = RUSTRATA_MAP[gz]?.[gx];
     if (!neighbor || neighbor === '#' || neighbor === 'K') {
         throw new Error(`Torch (${x}, ${y}) ${face} face has no visible corridor.`);
     }
@@ -848,6 +858,7 @@ scene.add(relic);
 // ==================================================
 // Relic Light
 // ==================================================
+// 遺物の光源：MAP02/01の色、光量、到達距離。
 const relicLight = new THREE.PointLight(IS_VIOLET_ALTAR ? 0xf09ad9 : 0xd59b45, 2, 5);
 relicLight.position.set(mapWorldX(EXIT_CELL.gx) - MAP_CELL / 2, 1.4, mapWorldZ(EXIT_CELL.gz) - MAP_CELL / 2);
 scene.add(relicLight);
@@ -883,13 +894,13 @@ function unlockGateWithKey() {
         sealedGate.geometry.dispose();
         sealedGate = null;
     }
-    ABYSS_MAP[GATE_CELL.gz] = ABYSS_MAP[GATE_CELL.gz].substring(0, GATE_CELL.gx) + '.' + ABYSS_MAP[GATE_CELL.gz].substring(GATE_CELL.gx + 1);
+    RUSTRATA_MAP[GATE_CELL.gz] = RUSTRATA_MAP[GATE_CELL.gz].substring(0, GATE_CELL.gx) + '.' + RUSTRATA_MAP[GATE_CELL.gz].substring(GATE_CELL.gx + 1);
     const wx = mapWorldX(GATE_CELL.gx) - MAP_CELL / 2, wz = mapWorldZ(GATE_CELL.gz) - MAP_CELL / 2;
-    const floor = new THREE.Mesh(abyssFloorGeo, abyssFloorSlabs);
+    const floor = new THREE.Mesh(rustrataFloorGeo, rustrataFloorSlabs);
     floor.position.set(wx, 0.002, wz);
     floor.receiveShadow = true;
     scene.add(floor);
-    const ceiling = new THREE.Mesh(abyssCeilingGeo, abyssCeilingSlabs);
+    const ceiling = new THREE.Mesh(rustrataCeilingGeo, rustrataCeilingSlabs);
     ceiling.position.set(wx, 2.355, wz);
     ceiling.receiveShadow = true;
     scene.add(ceiling);
@@ -933,14 +944,14 @@ let pitch = 0;
 let won = false;
 let gameStarted = false;
 let configOpen = false;
-// RETRO MODE: grid movement and minimap (keeps the existing ABYSS world).
+// RETRO MODE: grid movement and minimap (keeps the existing RUSTRATA world).
 let retroGridDir = 0; // 0 north(+Z), 1 west(-X), 2 south(-Z), 3 east(+X)
 let retroShowMap = true;
 const RETRO_STEP = MAP_CELL;
 const retroMapCanvas = document.createElement('canvas');
 retroMapCanvas.width = 160;
 retroMapCanvas.height = 200;
-retroMapCanvas.id = 'abyss-retro-map';
+retroMapCanvas.id = 'rustrata-retro-map';
 retroMapCanvas.style.cssText = 'position:fixed;right:14px;top:14px;width:160px;height:200px;z-index:30;display:none;image-rendering:pixelated;border:3px solid #806071;background:#100b18;box-shadow:4px 4px 0 #030205;';
 document.body.appendChild(retroMapCanvas);
 const retroMapCtx = retroMapCanvas.getContext('2d');
@@ -954,15 +965,15 @@ function positionMobileRetroMap() {
     const mapRight = Math.max(12, Math.round(window.innerWidth - rect.right));
     const mobile = window.matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
     if (mobile) {
-        retroMapCanvas.style.setProperty('--abyss-mobile-map-top', `${mapTop}px`);
-        retroMapCanvas.style.setProperty('--abyss-mobile-map-right', `${mapRight}px`);
-        retroMapCanvas.style.removeProperty('--abyss-desktop-map-top');
-        retroMapCanvas.style.removeProperty('--abyss-desktop-map-right');
+        retroMapCanvas.style.setProperty('--rustrata-mobile-map-top', `${mapTop}px`);
+        retroMapCanvas.style.setProperty('--rustrata-mobile-map-right', `${mapRight}px`);
+        retroMapCanvas.style.removeProperty('--rustrata-desktop-map-top');
+        retroMapCanvas.style.removeProperty('--rustrata-desktop-map-right');
     } else {
-        retroMapCanvas.style.setProperty('--abyss-desktop-map-top', `${mapTop}px`);
-        retroMapCanvas.style.setProperty('--abyss-desktop-map-right', `${mapRight}px`);
-        retroMapCanvas.style.removeProperty('--abyss-mobile-map-top');
-        retroMapCanvas.style.removeProperty('--abyss-mobile-map-right');
+        retroMapCanvas.style.setProperty('--rustrata-desktop-map-top', `${mapTop}px`);
+        retroMapCanvas.style.setProperty('--rustrata-desktop-map-right', `${mapRight}px`);
+        retroMapCanvas.style.removeProperty('--rustrata-mobile-map-top');
+        retroMapCanvas.style.removeProperty('--rustrata-mobile-map-right');
     }
 }
 window.addEventListener('resize', positionMobileRetroMap);
@@ -970,7 +981,7 @@ window.addEventListener('orientationchange', positionMobileRetroMap);
 positionMobileRetroMap();
 const velocity = new THREE.Vector3();
 const direction = new THREE.Vector3();
-const clock = new THREE.Clock();
+
 // ==================================================
 // Overlay Management
 // ==================================================
@@ -1112,6 +1123,7 @@ mobileButtons.forEach(button => {
 document.addEventListener('mousemove', e => {
     if (!locked)
         return;
+    // マウス視点感度（0.0022 rad/px）。縦横の係数を同じにして感度を調整。
     yaw -= e.movementX * 0.0022;
     pitch -= e.movementY * 0.0022;
     pitch = Math.max(-1.35, Math.min(1.35, pitch));
@@ -1121,6 +1133,7 @@ document.addEventListener('mousemove', e => {
 let lookTouchId = null;
 let lastTouchX = 0;
 let lastTouchY = 0;
+// タッチ視点操作の感度。大きいほど少ないスワイプで大きく回る。
 const lookSensitivity = 0.005;
 renderer.domElement.addEventListener('touchstart', (event) => {
     if (!gameStarted || configOpen || won)
@@ -1163,7 +1176,7 @@ renderer.domElement.addEventListener('touchcancel', endLookTouch);
 // Start Button
 // ==================================================
 startButton.addEventListener('click', () => {
-    unlockAbyssAudio();
+    syncRusTrataAudioOnInput();
     // VICTORY後は再スタート
     if (won) {
         location.reload();
@@ -1214,18 +1227,18 @@ function toast(msg) {
 // ==================================================
 let gateAnnouncementTimer = null;
 function showGateOpeningMessage(kind = 'gateOpened') {
-    let layer = document.getElementById('abyss-gate-announcement');
+    let layer = document.getElementById('rustrata-gate-announcement');
     if (!layer) {
         layer = document.createElement('div');
-        layer.id = 'abyss-gate-announcement';
+        layer.id = 'rustrata-gate-announcement';
         layer.setAttribute('role', 'status');
         layer.setAttribute('aria-live', 'polite');
         layer.innerHTML = `
-            <div class="abyss-gate-announcement-content">
-                <div class="abyss-gate-announcement-line"></div>
+            <div class="rustrata-gate-announcement-content">
+                <div class="rustrata-gate-announcement-line"></div>
                 <h2></h2>
                 <p></p>
-                <div class="abyss-gate-announcement-line"></div>
+                <div class="rustrata-gate-announcement-line"></div>
             </div>`;
         document.body.appendChild(layer);
     }
@@ -1247,11 +1260,16 @@ function showGateOpeningMessage(kind = 'gateOpened') {
 // Timed failure and relic victory cinematics (low-load CSS/DOM overlays).
 // ==================================================
 // Slow, gentle transitions. Deliberately avoid abrupt flashes or hard edges.
-const ABYSS_GAME_OVER_FADE_MS = 4700;       // Outer shadows close in and darken over ~4.7 s
-const ABYSS_VICTORY_GLOW_MS = 1400;        // 0–1.4 s: white flame-like relic core
-const ABYSS_VICTORY_RAYS_MS = 3400;        // 1.4–4.8 s: soft rays leak outward
-const ABYSS_VICTORY_FLOOD_DELAY_MS = 3250; // 3.25 s: hazy white bloom starts
-const ABYSS_VICTORY_FLASH_MS = 4200;       // 3.25–7.45 s: bloom fills the entire screen
+// ゲームオーバー時に暗転する時間（ミリ秒）。
+const RUSTRATA_GAME_OVER_FADE_MS = 4700;       // Outer shadows close in and darken over ~4.7 s
+// 勝利時に遺物が白く発光するまでの時間（ミリ秒）。
+const RUSTRATA_VICTORY_GLOW_MS = 1400;        // 0–1.4 s: white flame-like relic core
+// 勝利時の光線演出の長さ（ミリ秒）。
+const RUSTRATA_VICTORY_RAYS_MS = 3400;        // 1.4–4.8 s: soft rays leak outward
+// 勝利時の白い光が広がり始めるまでの待ち時間（ミリ秒）。
+const RUSTRATA_VICTORY_FLOOD_DELAY_MS = 3250; // 3.25 s: hazy white bloom starts
+// 勝利時の白い光が画面を満たす時間（ミリ秒）。
+const RUSTRATA_VICTORY_FLASH_MS = 4200;       // 3.25–7.45 s: bloom fills the entire screen
 
 function finishExpeditionState(kind) {
     // Both endings halt movement, footsteps, BGM, CONFIG and pointer capture.
@@ -1280,15 +1298,15 @@ function showEndingScreen(kind) {
     // show through when the result text appears. GAME OVER remains dark.
     const isOver = kind === 'gameOver';
     if (!isOver) {
-        document.body.classList.add('abyss-victory-complete');
-        overlay.classList.add('abyss-victory-white');
+        document.body.classList.add('rustrata-victory-complete');
+        overlay.classList.add('rustrata-victory-white');
     }
     const title = gameText(isOver ? 'gameOverTitle' : 'victoryTitle');
     const message = gameText(isOver ? 'gameOverMessage' : 'victoryMessage');
     const back = gameText(isOver ? 'gameOverBack' : 'victoryBack');
     overlay.innerHTML = `
-        <div class="victory-content abyss-ending-panel ${isOver ? 'abyss-game-over-panel' : 'abyss-victory-panel'}">
-            <div class="abyss-ending-ornament" aria-hidden="true">${isOver ? '◇' : '✦'}</div>
+        <div class="victory-content rustrata-ending-panel ${isOver ? 'rustrata-game-over-panel' : 'rustrata-victory-panel'}">
+            <div class="rustrata-ending-ornament" aria-hidden="true">${isOver ? '◇' : '✦'}</div>
             <h1></h1>
             <p></p>
             <button type="button" class="config" id="return-title"></button>
@@ -1307,18 +1325,18 @@ function beginGameOver() {
     keyQuestRemainingMs = 0;
     keyTimerValue.textContent = '00:00';
     const curtain = document.createElement('div');
-    curtain.id = 'abyss-darkness-curtain';
+    curtain.id = 'rustrata-darkness-curtain';
     curtain.setAttribute('aria-hidden', 'true');
-    curtain.style.setProperty('--abyss-shadow-duration', `${ABYSS_GAME_OVER_FADE_MS}ms`);
+    curtain.style.setProperty('--rustrata-shadow-duration', `${RUSTRATA_GAME_OVER_FADE_MS}ms`);
     // Reach all viewport corners, including tall phones and ultrawide screens.
-    curtain.style.setProperty('--abyss-shadow-start', `${Math.ceil(Math.hypot(innerWidth, innerHeight) * 1.35)}px`);
+    curtain.style.setProperty('--rustrata-shadow-start', `${Math.ceil(Math.hypot(innerWidth, innerHeight) * 1.35)}px`);
     document.body.appendChild(curtain);
-    requestAnimationFrame(() => curtain.classList.add('abyss-darkness-closing'));
+    requestAnimationFrame(() => curtain.classList.add('rustrata-darkness-closing'));
     setTimeout(() => {
         // Finish with true black, regardless of color gradients or viewport shape.
-        curtain.classList.add('abyss-darkness-complete');
+        curtain.classList.add('rustrata-darkness-complete');
         showEndingScreen('gameOver');
-    }, ABYSS_GAME_OVER_FADE_MS + 100);
+    }, RUSTRATA_GAME_OVER_FADE_MS + 100);
 }
 
 function winGame() {
@@ -1345,34 +1363,34 @@ function winGame() {
     // White, torch-like flickering core and delicate radial leaks. DOM/CSS only:
     // no new WebGL light sources, postprocessing or large textures.
     const radiance = document.createElement('div');
-    radiance.id = 'abyss-relic-radiance';
+    radiance.id = 'rustrata-relic-radiance';
     radiance.setAttribute('aria-hidden', 'true');
-    radiance.style.setProperty('--abyss-flash-x', x);
-    radiance.style.setProperty('--abyss-flash-y', y);
-    radiance.style.setProperty('--abyss-victory-rays-ms', `${ABYSS_VICTORY_RAYS_MS}ms`);
-    radiance.innerHTML = '<span class="abyss-relic-core"><span class="abyss-relic-core-halo"></span></span><span class="abyss-relic-rays"></span>';
+    radiance.style.setProperty('--rustrata-flash-x', x);
+    radiance.style.setProperty('--rustrata-flash-y', y);
+    radiance.style.setProperty('--rustrata-victory-rays-ms', `${RUSTRATA_VICTORY_RAYS_MS}ms`);
+    radiance.innerHTML = '<span class="rustrata-relic-core"><span class="rustrata-relic-core-halo"></span></span><span class="rustrata-relic-rays"></span>';
     document.body.appendChild(radiance);
-    requestAnimationFrame(() => radiance.classList.add('abyss-relic-core-awake'));
+    requestAnimationFrame(() => radiance.classList.add('rustrata-relic-core-awake'));
 
     // White bloom has a *feathered*, translucent edge; not a hard white disk.
     // Its final frame is replaced by a solid white backdrop behind VICTORY.
     const flood = document.createElement('div');
-    flood.id = 'abyss-relic-flash';
+    flood.id = 'rustrata-relic-flash';
     flood.setAttribute('aria-hidden', 'true');
-    flood.style.setProperty('--abyss-flash-x', x);
-    flood.style.setProperty('--abyss-flash-y', y);
-    flood.style.setProperty('--abyss-victory-flash-ms', `${ABYSS_VICTORY_FLASH_MS}ms`);
+    flood.style.setProperty('--rustrata-flash-x', x);
+    flood.style.setProperty('--rustrata-flash-y', y);
+    flood.style.setProperty('--rustrata-victory-flash-ms', `${RUSTRATA_VICTORY_FLASH_MS}ms`);
     // 42% of this radius reaches the viewport corners near the end of the fade.
-    flood.style.setProperty('--abyss-flood-max', `${Math.ceil(Math.hypot(innerWidth, innerHeight) * 2.55)}px`);
+    flood.style.setProperty('--rustrata-flood-max', `${Math.ceil(Math.hypot(innerWidth, innerHeight) * 2.55)}px`);
     document.body.appendChild(flood);
 
-    setTimeout(() => radiance.classList.add('abyss-relic-radiance-expand'), ABYSS_VICTORY_GLOW_MS);
-    setTimeout(() => flood.classList.add('abyss-relic-flash-expand'), ABYSS_VICTORY_FLOOD_DELAY_MS);
+    setTimeout(() => radiance.classList.add('rustrata-relic-radiance-expand'), RUSTRATA_VICTORY_GLOW_MS);
+    setTimeout(() => flood.classList.add('rustrata-relic-flash-expand'), RUSTRATA_VICTORY_FLOOD_DELAY_MS);
     setTimeout(() => {
-        flood.classList.add('abyss-relic-flash-complete');
+        flood.classList.add('rustrata-relic-flash-complete');
         showEndingScreen('victory');
         radiance.remove();
-    }, ABYSS_VICTORY_FLOOD_DELAY_MS + ABYSS_VICTORY_FLASH_MS);
+    }, RUSTRATA_VICTORY_FLOOD_DELAY_MS + RUSTRATA_VICTORY_FLASH_MS);
 }
 // ==================================================
 // Configuration UI
@@ -1482,7 +1500,7 @@ let currentConfigLanguage = document.documentElement.lang === 'en' ? 'en' : 'ja'
 const configText = key => CONFIG_STRINGS[currentConfigLanguage]?.[key] ?? key;
 // PHP game.php is the single source for title, HUD and event text in both languages.
 // The embedded JSON is safely escaped server-side and requires no extra API call.
-const GAME_STRINGS = JSON.parse(document.querySelector('#abyss-game-translations').textContent);
+const GAME_STRINGS = JSON.parse(document.querySelector('#rustrata-game-translations').textContent);
 const gameText = key => GAME_STRINGS[currentConfigLanguage]?.[key] ?? key;
 const mobileControlAria = {
     ArrowUp: 'mobileForward',
@@ -1504,7 +1522,7 @@ function applyGameLanguage() {
         const translationKey = mobileControlAria[key];
         if (translationKey) button.setAttribute('aria-label', gameText(translationKey));
     });
-    const announcement = document.getElementById('abyss-gate-announcement');
+    const announcement = document.getElementById('rustrata-gate-announcement');
     if (announcement?.dataset.messageKind) {
         const kind = announcement.dataset.messageKind;
         announcement.querySelector('h2').textContent = gameText(kind + 'Title');
@@ -1534,7 +1552,7 @@ configLanguageSelect.addEventListener('change', async () => {
     const nextLanguage = configLanguageSelect.value;
     applyConfigLanguage(nextLanguage);
     try {
-        const token = document.querySelector('meta[name="abyss-language-token"]')?.content ?? '';
+        const token = document.querySelector('meta[name="rustrata-language-token"]')?.content ?? '';
         const body = new URLSearchParams({language: nextLanguage, token});
         const response = await fetch('language.php', {
             method: 'POST',
@@ -1544,7 +1562,7 @@ configLanguageSelect.addEventListener('change', async () => {
         });
         if (!response.ok) throw new Error('HTTP ' + response.status);
     } catch (error) {
-        console.warn('ABYSS: Could not save CONFIG language', error);
+        console.warn('RUSTRATA: Could not save CONFIG language', error);
         applyConfigLanguage(oldLanguage);
         window.alert(configText('langSaveFail'));
     }
@@ -1584,7 +1602,7 @@ document.querySelector('#test-walk-se').addEventListener('click', async () => {
     }
     catch (error) {
         status.textContent = configText('seFailedPrefix') + error.message + configText('seFailedSuffix');
-        console.warn('ABYSS SE diagnostic:', error);
+        console.warn('RUSTRATA SE diagnostic:', error);
     }
 });
 // ==================================================
@@ -1643,7 +1661,7 @@ applyShadowSettings();
 // ==================================================
 function applyResolutionSettings() {
     // Limit total physical pixels, independent of monitor DPI.
-    const physicalScale = Math.min(ABYSS_RENDER_WIDTH / Math.max(1, innerWidth), ABYSS_RENDER_HEIGHT / Math.max(1, innerHeight));
+    const physicalScale = Math.min(RUSTRATA_RENDER_WIDTH / Math.max(1, innerWidth), RUSTRATA_RENDER_HEIGHT / Math.max(1, innerHeight));
     const actualPixelRatio = retroModeEnabled ? 1 : Math.min(window.devicePixelRatio || 1, highResolutionInput.checked ? 1.0 : 0.75, physicalScale);
     renderer.setPixelRatio(actualPixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1698,7 +1716,7 @@ function applyRetroMode() {
     if (retroModeEnabled)
         drawRetroMap();
     retroModeInput.checked = retroModeEnabled;
-    localStorage.setItem('abyss-retro-mode', String(retroModeEnabled));
+    localStorage.setItem('rustrata-retro-mode', String(retroModeEnabled));
     applyResolutionSettings();
 }
 retroModeInput.addEventListener('change', () => {
@@ -1768,9 +1786,9 @@ function drawRetroMap() {
     ctx.fillStyle = IS_VIOLET_ALTAR ? '#1b0820' : '#100b18';
     ctx.fillRect(0, 0, w, h);
     const cell = 9, ox = 12, oy = 12;
-    for (let z = 0; z < ABYSS_MAP.length; z++) {
-        for (let x = 0; x < ABYSS_MAP[z].length; x++) {
-            const t = ABYSS_MAP[z][x];
+    for (let z = 0; z < RUSTRATA_MAP.length; z++) {
+        for (let x = 0; x < RUSTRATA_MAP[z].length; x++) {
+            const t = RUSTRATA_MAP[z][x];
             ctx.fillStyle = IS_VIOLET_ALTAR ? ((t === '#' || t === 'K') ? '#874067' : '#29152d')
                                               : ((t === '#' || t === 'K') ? '#594653' : '#17121d');
             ctx.fillRect(ox + x * cell, oy + z * cell, cell - 1, cell - 1);
@@ -1818,10 +1836,10 @@ function animate(now = 0) {
     // Use a modestly higher refresh rate around the relic, only while playing.
     const relicNearby = gameStarted && !configOpen && !won &&
         camera.position.distanceToSquared(relic.position) < (MAP_CELL * 3.5) ** 2;
-    const activeFPS = relicNearby ? ABYSS_RELIC_NEAR_FPS : ABYSS_MAX_FPS;
+    const activeFPS = relicNearby ? RUSTRATA_RELIC_NEAR_FPS : RUSTRATA_MAX_FPS;
     const targetInterval = 1000 / ((gameStarted && !configOpen && !won) || endingState === 'victory'
-        ? (endingState === 'victory' ? ABYSS_RELIC_NEAR_FPS : activeFPS)
-        : ABYSS_IDLE_FPS);
+        ? (endingState === 'victory' ? RUSTRATA_RELIC_NEAR_FPS : activeFPS)
+        : RUSTRATA_IDLE_FPS);
     if (now - lastFrameAt < targetInterval)
         return;
     lastFrameAt = now;
@@ -1834,6 +1852,7 @@ function animate(now = 0) {
     const previousWalkX = camera.position.x;
     const previousWalkZ = camera.position.z;
     if (gameStarted && !configOpen && !won && !retroModeEnabled) {
+        // 3Dモードの移動速度（ワールド単位/秒）。基準は1マス/秒。
         const moveSpeed = MAP_CELL; // Preserve roughly one grid cell per second in widened corridors
         const move = new THREE.Vector3();
         // 前後移動
@@ -1980,7 +1999,7 @@ function animate(now = 0) {
             const targetGridY = Math.round(MAP_GRID_ORIGIN - 0.5 - targetZ / MAP_CELL);
             // Check the actual destination map square, not the player's
             // 0.3-unit collision radius, which shortened the old offset.
-            const targetRow = ABYSS_MAP[targetGridY];
+            const targetRow = RUSTRATA_MAP[targetGridY];
             const targetCell = targetRow && targetRow[targetGridX];
             if (targetCell && targetCell !== '#' && targetCell !== 'K') {
                 camera.position.set(targetX, playerPosition.y, targetZ);
@@ -2008,5 +2027,5 @@ window.addEventListener('resize', () => {
 });
 animate();
 // Reached only when the module completed its setup and buttons are bound.
-window.__abyssGameInitialized = true;
-window.dispatchEvent(new Event('abyss:ready'));
+window.__rustrataGameInitialized = true;
+window.dispatchEvent(new Event('rustrata:ready'));

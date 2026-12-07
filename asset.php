@@ -1,6 +1,7 @@
 <?php
+// 認証後の配信許可リスト。音源・ゲームCSS/JSを差し替える場合はここで実ファイル名とMIME型を合わせる。
 require __DIR__ . '/session.php';
-if (!abyss_logged_in()) {
+if (!rustrata_logged_in()) {
     http_response_code(403);
     exit('Forbidden');
 }

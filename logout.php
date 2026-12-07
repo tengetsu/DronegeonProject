@@ -1,4 +1,5 @@
 <?php
+// ログアウト処理。認証を解除してポータルへ戻る。
 require __DIR__ . '/session.php';
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {

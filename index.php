@@ -2,17 +2,18 @@
 require __DIR__ . '/session.php';
 // The portal is the login entry point. Like the previous version, visiting
 // index.php clears the game authorization but retains the language preference.
-unset($_SESSION['abyss_authenticated']);
+unset($_SESSION['rustrata_authenticated']);
 
 $requestedLanguage = $_GET['lang'] ?? null;
 if ($requestedLanguage === 'ja' || $requestedLanguage === 'en') {
-    $_SESSION['abyss_portal_lang'] = $requestedLanguage;
+    $_SESSION['rustrata_portal_lang'] = $requestedLanguage;
 }
-$lang = ($_SESSION['abyss_portal_lang'] ?? 'ja') === 'en' ? 'en' : 'ja';
+$lang = ($_SESSION['rustrata_portal_lang'] ?? 'ja') === 'en' ? 'en' : 'ja';
 
 $translations = [
     'ja' => [
-        'page_description' => 'Rustrata // Dungeon Crawl。沈んだ聖域を探索するダークファンタジー・ダンジョンクローラー。',
+        // 検索結果等に使われるページ概要。
+        'page_description' => 'RusTrata // Dungeon Drone Crawler。沈んだ聖域を探索するダークファンタジー・ダンジョンクローラー。',
         'brand_top' => 'RusTrata トップ',
         'nav_label' => 'ページ内ナビゲーション',
         'change_language' => '表示言語を切り替える',
@@ -24,23 +25,22 @@ $translations = [
         'fullscreen_error' => 'このブラウザでは全画面表示を開始できません。通常表示でご利用ください。',
         'language_japanese' => '日本語に切り替える',
         'language_english' => '英語に切り替える',
-        'hero_alt' => '松明が灯る暗い石造りの地下迷宮に立つマント姿の冒険者',
+        // HEROのキャッチコピー（1行目・2行目）。
         'hero_line1' => '光の届かぬ聖域へ',
         'hero_line2' => '五つの鍵を探し、封印された道を切り拓け',
         'hero_gift_note_prefix' => 'このゲームはHirotsugu Takuboのライブに足を運んでくれた方への特典として、',
         'hero_gift_note_keyword' => 'ダンジョン',
         'hero_gift_note_suffix' => 'への鍵をお渡ししたものです。',
-        'hero_enter' => '迷宮へ入る',
-        'hero_story' => '世界観を知る',
-        'hero_footnote' => 'WORLD VISUAL — イメージビジュアル',
-        'story_heading1' => '闇の底に',
-        'story_heading2' => '忘れられた聖域がある',
-        'story_text1' => '世界のどこかに「帰らずの片道回廊」 と呼ばれ、古代の遺物が眠るとされる地下迷宮がある。そこは一度踏み入れたら、生きて引き返すことが許されないと恐れられている。迷宮の入口に現れたのは老練の冒険者オルリック。プレイヤーはオルリックとなって、松明を頼りに、古代の遺物を手にして迷宮の出口を探し出す、一人称視点のダンジョン探索ゲーム。',
-        'story_text2_before' => '入口近くの鍵を手にすると',
-        'story_text2_timer' => '10分間のカウントダウン',
-        'story_text2_after_timer' => 'が始まる。迷宮に隠された',
-        'story_text2_highlight' => '5つの鍵',
-        'story_text2_after' => 'を集め、閉ざされた壁の先へ進め。',
+        // 01 ABOUT：見出し、本文、強調箇所。text2_timer / text2_highlight は強調表示される。
+        'about_heading1' => '闇の底に',
+        'about_heading2' => '忘れられた聖域がある',
+        'about_text1' => '世界のどこかに「帰らずの片道回廊」 と呼ばれ、古代の遺物が眠るとされる地下迷宮がある。そこは一度踏み入れたら、生きて引き返すことが許されないと恐れられている。迷宮の入口に現れたのは老練の冒険者オルリック。プレイヤーはオルリックとなって、松明を頼りに、古代の遺物を手にして迷宮の出口を探し出す、一人称視点のダンジョン探索ゲーム。',
+        'about_text2_before' => '入口近くの鍵を手にすると',
+        'about_text2_timer' => '10分間のカウントダウン',
+        'about_text2_after_timer' => 'が始まる。迷宮に隠された',
+        'about_text2_highlight' => '5つの鍵',
+        'about_text2_after' => 'を集め、閉ざされた壁の先へ進め。',
+        // 02 SOUND：見出しと音楽紹介。
         'sound_heading1' => '音が描く',
         'sound_heading2' => 'もうひとつの迷宮',
         'sound_text1' => 'RusTrataのBGMは、Hirotsugu Takuboがデザインをしたドローンミュージックを採用しています。',
@@ -48,7 +48,7 @@ $translations = [
         'sound_text3' => 'BGMと足音に耳を澄ませながら、音の響きとともに進む探索をお楽しみください。',
         'sound_definition_title' => 'DRONE MUSIC とは',
         'sound_definition' => 'メロディやリズムを極限までそぎ落とし、持続音そのものを主役に据えて、微細な音のゆらぎや倍音、音響の質感に意識を集中させる実験的な音楽表現。1960年代にラ・モンテ・ヤングらが確立し、その後アンビエントや現代音楽、ロック、メタルの文脈などにも広がりました。',
-        'sound_visual_label' => '深淵に響く、見えない風景。',
+        // 06 CREDITS：見出しと制作スタッフ紹介。改行は表示幅に応じて折り返す。
         'credits_heading' => '創造主たち',
         'credits_director_bio' => 'サウンドデザイナーとして、プリミティブなドローンミュージックを
 電子とアコースティックの両面から追及する。
@@ -57,32 +57,36 @@ $translations = [
 その他の活動として、AIバンドZulu Butterflyでのアヴァンギャルド・ミュージックの探求。そして、Spotifyで20万回以上再生されているダンジョンシンセ・プロジェクトSylvan Echoesなど多岐にわたっている。',
         'credits_game_designer_bio' => 'ゲーム・Web・UI/UXのデザインを通じて、RusTrataの世界観と探索体験を形にする。ダンジョンの表現や操作画面、ポータルサイトまで一貫して設計し、遊びやすさとダークファンタジーの没入感の両立を追求する。',
         'credits_special_thanks' => 'Liveにお越しの皆様',
-        'gallery_heading1' => '迷宮の',
-        'gallery_heading2' => '風景',
-        'gallery_intro1' => '石壁、灯火、静寂。',
-        'gallery_intro2' => 'ふたつの視点から、深淵を探索する。',
-        'gallery_3d_alt' => '開発中のABYSSの3D MODEゲーム画面。鍵と石造りの通路が映る',
-        'gallery_retro_alt' => '開発中のABYSSのRETRO MODEゲーム画面。ドット絵風の通路とミニマップが映る',
-        'gallery_torch_alt' => '開発中のABYSSのゲーム画面内の松明',
-        'gallery_3d_caption' => '自らの足で、闇を進む。',
-        'gallery_retro_caption' => '一歩ずつ、迷宮を刻む。',
-        'gallery_torch_caption' => '灯火だけが、道標。',
-        'gallery_screenshot' => '開発中のゲーム画面',
-        'guide_heading1' => '探索の',
-        'guide_heading2' => '手引き',
-        'guide_intro1' => 'はじめての探索者諸君へ。',
-        'guide_intro2' => 'ゲームの操作を、ここで確認。',
-        'guide_mode_title' => '二つの探索モード',
-        'guide_mode_before' => 'は滑らかに移動する自由探索。',
-        'guide_mode_after' => 'はマス目単位で移動・旋回する、クラシックなダンジョン探索です。',
-        'guide_key_title' => '五つの鍵を集める',
-        'guide_key_before' => '迷宮のどこかに眠る鍵を探してください。入口近くの鍵を拾うと',
-        'guide_key_highlight' => '10分間の制限時間',
-        'guide_key_after' => 'が始まります。',
-        'guide_unlock_title' => '封印された道を開く',
-        'guide_unlock_highlight' => '5つすべての鍵を集める',
-        'guide_unlock_tail' => 'と、迷宮のどこかで壁が開きます。変化した通路を探して、さらに奥へ進みましょう。',
+        // 03 VIEWS：見出し、導入文、各画像の説明・代替テキスト。
+        'views_heading1' => '迷宮の',
+        'views_heading2' => '風景',
+        'views_intro1' => '石壁、灯火、静寂。',
+        'views_intro2' => 'ふたつの視点から、深淵を探索する。',
+        'views_3d_alt' => '開発中のRusTrataの3D MODEゲーム画面。鍵と石造りの通路が映る',
+        'views_retro_alt' => '開発中のRusTrataのRETRO MODEゲーム画面。ドット絵風の通路とミニマップが映る',
+        'views_torch_alt' => '開発中のRusTrataのゲーム画面内の松明',
+        'views_3d_caption' => '自らの足で、闇を進む。',
+        'views_retro_caption' => '一歩ずつ、迷宮を刻む。',
+        'views_torch_caption' => '灯火だけが、道標。',
+        'views_screenshot' => '開発中のゲーム画面',
+        // 04 CONTROLS：見出しと導入文。
+        'controls_heading1' => '探索の',
+        'controls_heading2' => '手引き',
+        'controls_intro1' => 'はじめての探索者諸君へ。',
+        'controls_intro2' => 'ゲームの操作を、ここで確認。',
+        // 01 ABOUT：3枚のカード（探索モード・鍵・封印解除）。
+        'about_mode_title' => '二つの探索モード',
+        'about_mode_before' => 'は滑らかに移動する自由探索。',
+        'about_mode_after' => 'はマス目単位で移動・旋回する、クラシックなダンジョン探索です。',
+        'about_key_title' => '五つの鍵を集める',
+        'about_key_before' => '迷宮のどこかに眠る鍵を探してください。入口近くの鍵を拾うと',
+        'about_key_highlight' => '10分間の制限時間',
+        'about_key_after' => 'が始まります。',
+        'about_unlock_title' => '封印された道を開く',
+        'about_unlock_highlight' => '5つすべての鍵を集める',
+        'about_unlock_tail' => 'と、迷宮のどこかで壁が開きます。変化した通路を探して、さらに奥へ進みましょう。',
         'controls_title' => '操作説明',
+        // 04 CONTROLS：PC・スマホ・CONFIGの操作説明。
         'controls_pc' => '3D MODEでは、WASD・矢印キー（↑・↓・←・→）で移動します。
 マウスで視点を操作。ゲーム中にCキーでCONFIGを開き、Escキーで閉じられます。
 RETRO MODEでは、A・D（←・→）で90度回転、W・S（↑・↓）で1マスずつ前進・後退します。',
@@ -94,12 +98,14 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'controls_mobile_alt' => 'Smartphone directional buttons and CONFIG controls diagram',
         'controls_config_alt' => 'Audio, shadow, mode, and language settings diagram',
 
+        // 05 GOODS：見出し、商品名、説明、予定価格、販売先。価格未定時は仮表記。
         'goods_heading1' => 'オフィシャル',
         'goods_zoom' => '拡大表示',
         'goods_close' => '閉じる',
         'goods_dialog_title' => '商品画像の拡大表示',
         'goods_heading2' => 'グッズ',
         'goods_intro1' => '第一弾',
+        // 2商品共通の予定価格表記。商品ごとに別価格を設定する場合はキーと表示箇所を分ける。
         'goods_price' => '予定販売価格：〇〇〇円（税込）',
         'goods_section_aria' => 'RusTrata official goods',
         'goods_card1_title' => 'ロゴ・アクリル・キーホルダー',
@@ -113,9 +119,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_keychain_alt' => 'RusTrata 公式アクリルキーホルダーの商品イメージ',
         'goods_stand_alt' => 'RusTrata 公式アクリルスタンドの商品イメージ',
 
-        'login_heading1' => '扉の向こうへ。',
-        'login_heading2' => '探索を始めよう。',
-        'login_intro' => 'ゲームを始めるにはログインが必要です。LOGIN IDとPASSWORDを入力し、封印された聖域へ進んでください。',
+        // ENTRANCE：ログインフォームの案内・ボタン・エラーメッセージ。
         'login_subheading' => '探索者認証',
         'login_button' => 'ENTER THE DUNGEON',
         'login_note' => '認証後、ゲーム画面へ移動します。ゲーム画面にログイン情報は埋め込まれません。',
@@ -124,7 +128,8 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'placeholder_password' => 'PASSWORDを入力',
     ],
     'en' => [
-        'page_description' => 'Rustrata // Dungeon Crawl. Explore the Sunken Sanctum, a dark fantasy first-person dungeon crawler.',
+        // 検索結果等に使われるページ概要。
+        'page_description' => 'RusTrata // Dungeon Drone Crawler. Explore the Sunken Sanctum, a dark fantasy first-person dungeon crawler.',
         'brand_top' => 'RusTrata home',
         'nav_label' => 'Page navigation',
         'change_language' => 'Choose display language',
@@ -136,59 +141,62 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'fullscreen_error' => 'Fullscreen is unavailable in this browser. You can continue in the normal view.',
         'language_japanese' => 'Switch to Japanese',
         'language_english' => 'Switch to English',
-        'hero_alt' => 'A cloaked explorer standing in a dim torchlit dungeon corridor',
+        // HEROのキャッチコピー（1行目・2行目）。
         'hero_line1' => 'Descend into a sanctuary beyond the light.',
         'hero_line2' => 'Find the five keys and break the ancient seal.',
         'hero_gift_note' => 'As a special gift for those who attended Hirotsugu Takubo’s live performance, this game offers you a key to the dungeon.',
-        'hero_enter' => 'ENTER THE ABYSS',
-        'hero_story' => 'DISCOVER THE STORY',
-        'hero_footnote' => 'WORLD VISUAL — CONCEPT ART',
-        'story_heading1' => 'Beneath the darkness,',
-        'story_heading2' => 'a forgotten sanctuary awaits.',
-        'story_text1' => 'Somewhere in the world lies an underground labyrinth known as the “One-Way Corridor of No Return,” where an ancient relic is said to lie hidden. It is feared that anyone who enters will never return alive. At its entrance appears Orlik, a seasoned adventurer. In this first-person dungeon exploration game, you play as Orlik, guided by torchlight as you seek the ancient relic and search for a way out of the labyrinth.',
-        'story_text2_before' => 'Collect the key near the entrance to start the ',
-        'story_text2_timer' => 'ten-minute countdown',
-        'story_text2_after_timer' => '. Find all ',
-        'story_text2_highlight' => 'five hidden keys',
-        'story_text2_after' => ' and discover what lies beyond the sealed passage.',
+        // 01 ABOUT：見出し、本文、強調箇所。text2_timer / text2_highlight は強調表示される。
+        'about_heading1' => 'Beneath the darkness,',
+        'about_heading2' => 'a forgotten sanctuary awaits.',
+        'about_text1' => 'Somewhere in the world lies an underground labyrinth known as the “One-Way Corridor of No Return,” where an ancient relic is said to lie hidden. It is feared that anyone who enters will never return alive. At its entrance appears Orlik, a seasoned adventurer. In this first-person dungeon exploration game, you play as Orlik, guided by torchlight as you seek the ancient relic and search for a way out of the labyrinth.',
+        'about_text2_before' => 'Collect the key near the entrance to start the ',
+        'about_text2_timer' => 'ten-minute countdown',
+        'about_text2_after_timer' => '. Find all ',
+        'about_text2_highlight' => 'five hidden keys',
+        'about_text2_after' => ' and discover what lies beyond the sealed passage.',
+        // 02 SOUND：見出しと音楽紹介。
         'sound_heading1' => 'Sound paints,',
         'sound_heading2' => 'another labyrinth.',
-        'sound_text1' => 'ABYSS features drone music: an atmospheric form built around sustained tones and resonance.',
+        'sound_text1' => 'RusTrata features drone music: an atmospheric form built around sustained tones and resonance.',
         'sound_text2' => 'Rather than leading with a pronounced melody, slowly evolving layers of sound evoke the cold stone, flickering firelight, and the vast silence beyond each corridor.',
         'sound_text3' => 'Listen to your footsteps, linger in the echoes, and let the soundscape accompany your descent.',
         'sound_definition_title' => 'WHAT IS DRONE MUSIC?',
         'sound_definition' => 'A style of music that explores continuous tones, layered resonance, and subtle changes over time.',
-        'sound_visual_label' => 'An unseen landscape, heard in the abyss.',
+        // 06 CREDITS：見出しと制作スタッフ紹介。改行は表示幅に応じて折り返す。
         'credits_heading' => 'THE CREATORS',
         'credits_director_bio' => 'As a sound designer, he pursues primitive drone music through both electronic and acoustic approaches. Drawing on his experience in game music, he conceived the unusual fusion of a 3D dungeon and drone music that led to this game. His other activities range from exploring avant-garde music with the AI band Zulu Butterfly to his dungeon synth project Sylvan Echoes, which has garnered over 200,000 plays on Spotify.',
         'credits_game_designer_bio' => 'Through game, web, and UI/UX design, he shapes the world of RusTrata and the experience of exploring it. From the dungeon environments and controls to the portal website, his design work seeks to combine intuitive play with immersive dark fantasy.',
         'credits_special_thanks' => 'Everyone who joined us at the live show ♪',
-        'gallery_heading1' => 'GLIMPSES OF',
-        'gallery_heading2' => 'THE LABYRINTH',
-        'gallery_intro1' => 'Stone walls. Firelight. Silence.',
-        'gallery_intro2' => 'Explore the abyss through two different perspectives.',
-        'gallery_3d_alt' => 'Actual development screenshot of ABYSS 3D MODE, showing a key inside a stone corridor',
-        'gallery_retro_alt' => 'Actual development screenshot of ABYSS RETRO MODE with pixelated corridor walls and a minimap',
-        'gallery_torch_alt' => 'Close view of a wall-mounted torch in the ABYSS game',
-        'gallery_3d_caption' => 'Walk into the darkness.',
-        'gallery_retro_caption' => 'One step at a time.',
-        'gallery_torch_caption' => 'Let the fire guide you.',
-        'gallery_screenshot' => 'DEVELOPMENT SCREENSHOT',
-        'guide_heading1' => 'THE EXPLORER’S',
-        'guide_heading2' => 'FIELD GUIDE',
-        'guide_intro1' => 'For first-time explorers.',
-        'guide_intro2' => 'Review the controls here.',
-        'guide_mode_title' => 'Two ways to explore',
-        'guide_mode_before' => ' offers smooth, free movement. ',
-        'guide_mode_after' => ' brings back classic grid-based movement and 90-degree turns.',
-        'guide_key_title' => 'Collect five keys',
-        'guide_key_before' => 'Search the dungeon for hidden keys. Collecting the key near the entrance starts a ',
-        'guide_key_highlight' => 'ten-minute countdown',
-        'guide_key_after' => '.',
-        'guide_unlock_title' => 'Break the seal',
-        'guide_unlock_highlight' => 'Gather all five keys',
-        'guide_unlock_tail' => ' to open a hidden wall somewhere in the maze. Find the new passage and continue deeper into the sanctum.',
+        // 03 VIEWS：見出し、導入文、各画像の説明・代替テキスト。
+        'views_heading1' => 'GLIMPSES OF',
+        'views_heading2' => 'THE LABYRINTH',
+        'views_intro1' => 'Stone walls. Firelight. Silence.',
+        'views_intro2' => 'Explore the labyrinth of RusTrata through two different perspectives.',
+        'views_3d_alt' => 'Actual development screenshot of RusTrata 3D MODE, showing a key inside a stone corridor',
+        'views_retro_alt' => 'Actual development screenshot of RusTrata RETRO MODE with pixelated corridor walls and a minimap',
+        'views_torch_alt' => 'Close view of a wall-mounted torch in the RusTrata game',
+        'views_3d_caption' => 'Walk into the darkness.',
+        'views_retro_caption' => 'One step at a time.',
+        'views_torch_caption' => 'Let the fire guide you.',
+        'views_screenshot' => 'DEVELOPMENT SCREENSHOT',
+        // 04 CONTROLS：見出しと導入文。
+        'controls_heading1' => 'THE EXPLORER’S',
+        'controls_heading2' => 'FIELD GUIDE',
+        'controls_intro1' => 'For first-time explorers.',
+        'controls_intro2' => 'Review the controls here.',
+        // 01 ABOUT：3枚のカード（探索モード・鍵・封印解除）。
+        'about_mode_title' => 'Two ways to explore',
+        'about_mode_before' => ' offers smooth, free movement. ',
+        'about_mode_after' => ' brings back classic grid-based movement and 90-degree turns.',
+        'about_key_title' => 'Collect five keys',
+        'about_key_before' => 'Search the dungeon for hidden keys. Collecting the key near the entrance starts a ',
+        'about_key_highlight' => 'ten-minute countdown',
+        'about_key_after' => '.',
+        'about_unlock_title' => 'Break the seal',
+        'about_unlock_highlight' => 'Gather all five keys',
+        'about_unlock_tail' => ' to open a hidden wall somewhere in the maze. Find the new passage and continue deeper into the sanctum.',
         'controls_title' => 'HOW TO PLAY',
+        // 04 CONTROLS：PC・スマホ・CONFIGの操作説明。
         'controls_pc' => 'In 3D MODE, move with WASD or the arrow keys (↑・↓・←・→). Use the mouse to look around. Press C during play to open CONFIG, or Esc to close it. In RETRO MODE, A/D (left/right arrows) turn 90 degrees; W/S (up/down arrows) move one tile forward or backward.',
         'controls_mobile' => 'Use the on-screen directional buttons to move or turn. Tap CONFIG in the lower-right corner during play to open settings. In RETRO MODE, each forward or backward tap moves one tile.',
         'controls_mobile_label' => 'MOBILE',
@@ -197,12 +205,14 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'controls_mobile_alt' => 'Smartphone directional buttons and CONFIG controls diagram',
         'controls_config_alt' => 'Audio, shadow, mode, and language settings diagram',
 
+        // 05 GOODS：見出し、商品名、説明、予定価格、販売先。価格未定時は仮表記。
         'goods_heading1' => 'OFFICIAL',
         'goods_zoom' => 'View larger image',
         'goods_close' => 'Close',
         'goods_dialog_title' => 'Enlarged product image',
         'goods_heading2' => 'GOODS',
         'goods_intro1' => 'FIRST DROP',
+        // 2商品共通の予定価格表記。商品ごとに別価格を設定する場合はキーと表示箇所を分ける。
         'goods_price' => 'Planned price: ¥TBD (tax included)',
         'goods_section_aria' => 'RusTrata official goods',
         'goods_card1_title' => 'LOGO ACRYLIC KEYCHAIN',
@@ -216,9 +226,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_keychain_alt' => 'RusTrata official acrylic keychain product visual',
         'goods_stand_alt' => 'RusTrata official acrylic stand product visual',
 
-        'login_heading1' => 'Beyond the gate,',
-        'login_heading2' => 'your journey begins.',
-        'login_intro' => 'Log in to enter the dungeon. Enter your LOGIN ID and PASSWORD to step into the sealed sanctuary.',
+        // ENTRANCE：ログインフォームの案内・ボタン・エラーメッセージ。
         'login_subheading' => 'EXPLORER AUTHENTICATION',
         'login_button' => 'ENTER THE DUNGEON',
         'login_note' => 'After authentication, you will be taken to the game. Your login credentials are not embedded in the game page.',
@@ -247,6 +255,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         const ua = navigator.userAgent || '';
         const isIPad = /iPad/i.test(ua) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        // 画面の短辺を基準に端末を判定。600px未満のタッチ画面をスマホとして扱う。
         const shortSide = Math.min(Number(screen.width) || 9999, Number(screen.height) || 9999);
         const smallTouchScreen = navigator.maxTouchPoints > 0 && shortSide < 600;
         const explicitTablet = /Tablet|PlayBook|Silk|Kindle/i.test(ua);
@@ -294,7 +303,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
 
         document.documentElement.classList.add('rustrata-tablet-pc');
         const viewportMeta = document.getElementById('rustrata-viewport');
-        const minDesktopWidth = 1024;
+        const minDesktopWidth = 1024; // タブレットで維持するPCレイアウトの最小仮想幅（CSS px）。
 
         function applyTabletDesktopViewport() {
           // screen.width/height represent CSS pixels on iPadOS. Keep the full
@@ -331,11 +340,11 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           pending = false;
           const desktop = matchMedia('(pointer: fine)').matches &&
                           !root.classList.contains('rustrata-tablet-pc') && !root.classList.contains('rustrata-phone');
-          const compact = desktop && window.innerWidth <= 1200;
+          const compact = desktop && window.innerWidth <= 1200; // PC縮小モードを開始する画面幅（px）。
           root.classList.toggle('rustrata-compact-desktop', compact);
           if (compact) {
             root.style.setProperty('--rustrata-compact-zoom',
-              String(Math.min(1, window.innerWidth / 1920)));
+              String(Math.min(1, window.innerWidth / 1920)) /* 1920px基準の縮小率。CSS側の基準幅とセットで変更。 */);
           } else {
             root.style.removeProperty('--rustrata-compact-zoom');
           }
@@ -354,7 +363,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=goods-20261207-v12">
+    <link rel="stylesheet" href="portal.css?v=branding-20261207-v14">
   </head>
   <body>
     <div class="ambient"></div>
@@ -394,10 +403,10 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         </button>
         <div class="mobile-navigation-viewport">
         <nav id="site-navigation" class="site-navigation" aria-label="<?= $t('nav_label') ?>">
-          <a href="#story">ABOUT</a>
+          <a href="#about">ABOUT</a>
           <a href="#sound">SOUND</a>
-          <a href="#gallery">VIEWS</a>
-          <a href="#guide">CONTROLS</a>
+          <a href="#views">VIEWS</a>
+          <a href="#controls">CONTROLS</a>
           <a href="#goods">GOODS</a>
           <a href="#credits">CREDITS</a>
           <div class="language-switch" role="group" aria-label="<?= $t('change_language') ?>">
@@ -412,8 +421,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <main id="top">
       <div class="hero-outer">
       <section class="hero" aria-labelledby="hero-title">
-        <!-- Original artwork retained on disk: portal_assets/hero.webp (not loaded or displayed). -->
-        <!-- Play the finished Hero movie immediately; no still-image cycle. -->
+        <!-- HERO動画差し替えは下記data-desktop-src（PC/タブレット）とdata-portrait-src（スマホ）を変更。v=はキャッシュ更新用。 -->
+        <!-- ページ表示時にHERO動画を自動再生する。 -->
         <div class="hero-cinema" aria-hidden="true">
           <video id="hero-cinema-video" class="hero-cinema-video"
                  autoplay loop muted playsinline webkit-playsinline preload="auto"
@@ -437,8 +446,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           <p class="hero-copy hero-copy-mincho"><?= $t('hero_line1') ?><br><?= $t('hero_line2') ?></p>
           </div>
             <!-- The same login form moves to the phone entrance slot only on phones. -->
-            <span id="desktop-login-anchor" hidden></span>
-            <aside class="login-panel hero-login" id="login" aria-label="ENTRANCE">
+            <span id="desktop-entrance-anchor" hidden></span>
+            <aside class="entrance-panel hero-entrance" id="entrance" aria-label="ENTRANCE">
               <div class="login-top"><span>ENTRANCE</span><span class="login-symbol">✦</span></div>
               <h3>ACCESS THE RusTrata</h3>
               <p class="login-subheading"><?= $t('login_subheading') ?></p>
@@ -454,19 +463,20 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
             </aside>
         </div>
       </section>
+      <!-- 発売告知帯: 文字を変更する際は表示文字とaria-labelを揃える。 -->
       <div class="release-announcement" aria-label="Coming in Spring 2027">Coming in Spring 2027</div>
     </div><!-- /.hero-outer: centred FHD stage -->
       <div class="phone-entrance-slot" id="phone-entrance-slot" hidden></div>
-      <section class="story shell section" id="story">
-        <div class="story-overline-row">
+      <section class="about shell section" id="about">
+        <div class="about-overline-row">
           <span class="overline">01 — ABOUT</span>
         </div>
         <div class="section-heading">
-          <h2><?= $t('story_heading1') ?><br><em><?= $t('story_heading2') ?></em></h2>
+          <h2><?= $t('about_heading1') ?><br><em><?= $t('about_heading2') ?></em></h2>
         </div>
-        <div class="story-body">
-          <p><?= $t('story_text1') ?></p>
-          <p><?= $t('story_text2_before') ?><strong><?= $t('story_text2_timer') ?></strong><?= $t('story_text2_after_timer') ?><strong><?= $t('story_text2_highlight') ?></strong><?= $t('story_text2_after') ?></p>
+        <div class="about-body">
+          <p><?= $t('about_text1') ?></p>
+          <p><?= $t('about_text2_before') ?><strong><?= $t('about_text2_timer') ?></strong><?= $t('about_text2_after_timer') ?><strong><?= $t('about_text2_highlight') ?></strong><?= $t('about_text2_after') ?></p>
           <div class="stats" aria-label="Dungeon game statistics">
             <div><strong>05</strong><span>KEYS</span></div>
             <div><strong>10<span class="unit">MIN</span></strong><span>LIMIT</span></div>
@@ -474,27 +484,27 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           </div>
         </div>
         <!-- The three exploration cards now follow the ABOUT key/time/mode metrics. -->
-        <div class="guide-grid">
-          <article class="guide-card">
+        <div class="about-grid">
+          <article class="about-card">
             <span class="card-num">01 / EXPLORE</span>
             <span class="card-metric" aria-label="02 MODE"><strong>02</strong><span>MODE</span></span>
             <div class="card-glyph">⌖</div>
-            <h3><?= $t('guide_mode_title') ?></h3>
-            <p><strong>3D MODE</strong><?= $t('guide_mode_before') ?><strong>RETRO MODE</strong><?= $t('guide_mode_after') ?></p>
+            <h3><?= $t('about_mode_title') ?></h3>
+            <p><strong>3D MODE</strong><?= $t('about_mode_before') ?><strong>RETRO MODE</strong><?= $t('about_mode_after') ?></p>
           </article>
-          <article class="guide-card">
+          <article class="about-card">
             <span class="card-num">02 / COLLECT</span>
             <span class="card-metric" aria-label="10 MIN LIMIT"><strong>10<span class="card-metric-unit">MIN</span></strong><span>LIMIT</span></span>
             <div class="card-glyph">⚿</div>
-            <h3><?= $t('guide_key_title') ?></h3>
-            <p><?= $t('guide_key_before') ?><strong><?= $t('guide_key_highlight') ?></strong><?= $t('guide_key_after') ?></p>
+            <h3><?= $t('about_key_title') ?></h3>
+            <p><?= $t('about_key_before') ?><strong><?= $t('about_key_highlight') ?></strong><?= $t('about_key_after') ?></p>
           </article>
-          <article class="guide-card">
+          <article class="about-card">
             <span class="card-num">03 / UNSEAL</span>
             <span class="card-metric" aria-label="05 KEYS"><strong>05</strong><span>KEYS</span></span>
             <div class="card-glyph">◇</div>
-            <h3><?= $t('guide_unlock_title') ?></h3>
-            <p><strong><?= $t('guide_unlock_highlight') ?></strong><?= $t('guide_unlock_tail') ?></p>
+            <h3><?= $t('about_unlock_title') ?></h3>
+            <p><strong><?= $t('about_unlock_highlight') ?></strong><?= $t('about_unlock_tail') ?></p>
           </article>
         </div>
       </section>
@@ -532,55 +542,55 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           </div>
         </div>
       </section>
-      <section class="gallery section" id="gallery">
+      <section class="views section" id="views">
         <div class="shell">
-          <div class="gallery-overline-row">
+          <div class="views-overline-row">
             <span class="overline">03 — VIEWS</span>
           </div>
           <div class="section-top">
             <div>
-              <h2><?= $t('gallery_heading1') ?><?= $lang === 'en' ? ' ' : '' ?><em><?= $t('gallery_heading2') ?></em></h2>
+              <h2><?= $t('views_heading1') ?><?= $lang === 'en' ? ' ' : '' ?><em><?= $t('views_heading2') ?></em></h2>
             </div>
-            <p><?= $t('gallery_intro1') ?><br><?= $t('gallery_intro2') ?></p>
+            <p><?= $t('views_intro1') ?><br><?= $t('views_intro2') ?></p>
           </div>
-          <div class="gallery-grid">
+          <div class="views-grid">
             <figure class="shot shot-wide">
-              <img loading="lazy" src="portal_assets/3dmode.webp" alt="<?= $t('gallery_3d_alt') ?>">
+              <img loading="lazy" src="portal_assets/3dmode.webp" alt="<?= $t('views_3d_alt') ?>">
               <figcaption>
                 <span>01 / 3D MODE</span>
-                <strong><?= $t('gallery_3d_caption') ?></strong>
-                <small><?= $t('gallery_screenshot') ?></small>
+                <strong><?= $t('views_3d_caption') ?></strong>
+                <small><?= $t('views_screenshot') ?></small>
               </figcaption>
             </figure>
             <figure class="shot">
-              <img loading="lazy" src="portal_assets/retromode.webp" alt="<?= $t('gallery_retro_alt') ?>">
+              <img loading="lazy" src="portal_assets/retromode.webp" alt="<?= $t('views_retro_alt') ?>">
               <figcaption>
                 <span>02 / RETRO MODE</span>
-                <strong><?= $t('gallery_retro_caption') ?></strong>
-                <small><?= $t('gallery_screenshot') ?></small>
+                <strong><?= $t('views_retro_caption') ?></strong>
+                <small><?= $t('views_screenshot') ?></small>
               </figcaption>
             </figure>
             <figure class="shot">
-              <img loading="lazy" src="portal_assets/taimatsu.webp" alt="<?= $t('gallery_torch_alt') ?>">
+              <img loading="lazy" src="portal_assets/taimatsu.webp" alt="<?= $t('views_torch_alt') ?>">
               <figcaption>
                 <span>03 / THE ATMOSPHERE</span>
-                <strong><?= $t('gallery_torch_caption') ?></strong>
-                <small><?= $t('gallery_screenshot') ?></small>
+                <strong><?= $t('views_torch_caption') ?></strong>
+                <small><?= $t('views_screenshot') ?></small>
               </figcaption>
             </figure>
           </div>
         </div>
       </section>
-      <section class="guide section" id="guide">
-        <div class="shell guide-inner">
+      <section class="controls-section section" id="controls">
+        <div class="shell controls-inner">
         <div class="controls-overline-row">
           <span class="overline">04 — CONTROLS</span>
         </div>
-        <div class="section-top guide-section-top">
+        <div class="section-top controls-section-top">
           <div>
-            <h2><?= $t('guide_heading1') ?><?= $lang === 'en' ? ' ' : '' ?><em><?= $t('guide_heading2') ?></em></h2>
+            <h2><?= $t('controls_heading1') ?><?= $lang === 'en' ? ' ' : '' ?><em><?= $t('controls_heading2') ?></em></h2>
           </div>
-          <p><?= $t('guide_intro1') ?><br><?= $t('guide_intro2') ?></p>
+          <p><?= $t('controls_intro1') ?><br><?= $t('controls_intro2') ?></p>
         </div>
         <div class="controls-panel">
           <h3><?= $t('controls_title') ?></h3>
@@ -808,36 +818,6 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
 
 
 
-        // Hero image placement is CSS-only: 100% stage width up to 1920 CSS px,
-        // with proportional scaling and no horizontal cropping. Above 1920,
-        // the stage is centered and capped, with equal black side margins.
-
-        // Match the tagline's width to the rendered Rustrata title without stretching glyphs.
-        const heroTitle = document.getElementById('hero-title');
-        const heroKicker = document.querySelector('.hero-title-lockup .hero-kicker');
-        function fitHeroKicker() {
-          if (!heroTitle || !heroKicker) return;
-          const targetWidth = heroTitle.getBoundingClientRect().width;
-          if (targetWidth <= 0) return;
-          // Measure the actual browser font and allow for CSS letter spacing.
-          const css = getComputedStyle(heroKicker);
-          const canvas = document.createElement('canvas');
-          const context = canvas.getContext('2d');
-          if (!context) return;
-          context.font = `${css.fontWeight} 100px ${css.fontFamily}`;
-          const word = heroKicker.textContent.trim();
-          const emSpacing = 0.02;
-          const units = context.measureText(word).width / 100 + emSpacing * (word.length - 1);
-          if (units <= 0) return;
-          heroKicker.style.fontSize = `${(targetWidth / units).toFixed(2)}px`;
-          heroKicker.style.width = `${targetWidth.toFixed(2)}px`;
-        }
-        fitHeroKicker();
-        window.addEventListener('resize', fitHeroKicker, {passive: true});
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(fitHeroKicker);
-        }
-
         function setMenuOpen(open) {
           const mobile = mobileBreakpoint.matches;
           const isOpen = Boolean(open && mobile);
@@ -948,7 +928,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           const width = frame.offsetWidth; // unscaled layout pixels; CSS zoom is applied once by the parent
           if (!width) return;
           frame.style.setProperty('--rustrata-bandcamp-scale',
-            String(Math.min(1.5, width / 350)));
+            String(Math.min(1.5, width / 350)) /* Bandcampの拡大上限1.5倍、プレイヤー基準幅350px。 */);
         }
         if ('ResizeObserver' in window) {
           const resizeObserver = new ResizeObserver(syncBandcampSize);
@@ -964,11 +944,11 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <script>
       (() => {
         // Desktop ABOUT: center the three-card group between the second
-        // story paragraph's bottom and the section's physical bottom edge.
+        // about paragraph's bottom and the section's physical bottom edge.
         // The CSS grid provides the no-JavaScript fallback.
-        const section = document.getElementById('story');
-        const paragraph = section?.querySelector('.story-body > p:nth-child(2)');
-        const cards = section?.querySelector(':scope > .guide-grid');
+        const section = document.getElementById('about');
+        const paragraph = section?.querySelector('.about-body > p:nth-child(2)');
+        const cards = section?.querySelector(':scope > .about-grid');
         if (!section || !paragraph || !cards) return;
 
         const desktop = window.matchMedia('(pointer: fine), (min-width: 1001px) and (pointer: coarse)');
@@ -1035,7 +1015,22 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         document.fonts?.ready.then(schedule);
       })();
     </script>
-    <script defer src="portal_hourglass.js?v=mass-balance-20261115c"></script>
-    <script defer src="hero_cinema.js?v=hero-portrait-20261207-iosfix"></script>
+    <script>
+      // 旧URL互換: 過去のブックマークを新しいセクション名へ変換する。
+      (() => {
+        const legacy = { '#story': '#about', '#gallery': '#views', '#guide': '#controls', '#login': '#entrance' };
+        function redirectLegacyAnchor() {
+          const next = legacy[location.hash];
+          if (!next) return;
+          history.replaceState(history.state, '', next);
+          const target = document.querySelector(next);
+          if (target) target.scrollIntoView({block: 'start', behavior: 'instant'});
+        }
+        window.addEventListener('hashchange', redirectLegacyAnchor);
+        window.addEventListener('load', redirectLegacyAnchor, {once: true});
+      })();
+    </script>
+    <script defer src="portal_hourglass.js?v=branding-20261207-v14"></script>
+    <script defer src="hero_cinema.js?v=branding-20261207-v14"></script>
   </body>
 </html>
