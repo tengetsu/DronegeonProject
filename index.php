@@ -34,7 +34,9 @@ $translations = [
         // 01 ABOUT：見出し、本文、強調箇所。text2_timer / text2_highlight は強調表示される。
         'about_heading1' => '闇の底に',
         'about_heading2' => '忘れられた聖域がある',
-        'about_text1' => '世界のどこかに「帰らずの片道回廊」 と呼ばれ、古代の遺物が眠るとされる地下迷宮がある。そこは一度踏み入れたら、生きて引き返すことが許されないと恐れられている。迷宮の入口に現れたのは老練の冒険者オルリック。プレイヤーはオルリックとなって、松明を頼りに、古代の遺物を手にして迷宮の出口を探し出す、一人称視点のダンジョン探索ゲーム。',
+        'about_text1_before' => '世界のどこかに「帰らずの片道回廊」 と呼ばれ、古代の遺物が眠るとされる地下迷宮群がある。それらは一度踏み入れたら、生きて引き返すことが許されないと恐れられている。迷宮の入口に現れたのは老練の冒険者オルリック。プレイヤーはオルリックとなって、',
+        'about_text1_highlight' => 'ランダムで選択される4つの迷宮',
+        'about_text1_after' => 'に挑み、古代の遺物を手にして迷宮の出口を探し出す、一人称視点のダンジョン探索ゲーム。',
         'about_text2_before' => '入口近くの鍵を手にすると',
         'about_text2_timer' => '10分間のカウントダウン',
         'about_text2_after_timer' => 'が始まる。迷宮に隠された',
@@ -43,9 +45,9 @@ $translations = [
         // 02 SOUND：見出しと音楽紹介。
         'sound_heading1' => '音が描く',
         'sound_heading2' => 'もうひとつの迷宮',
-        'sound_text1' => 'RusTrataのBGMは、Hirotsugu Takuboがデザインをしたドローンミュージックを採用しています。',
+        'sound_text1' => 'RusTrataのBGMは、Hirotsugu Takuboがデザインしたドローンミュージックを採用しています。',
         'sound_text2' => '強いメロディで探索者を導くのではなく、明暗のある持続音と緩やかな変化が、石壁の冷たさ、灯火の揺らぎ、深い闇に包まれる感覚を引き立てます。',
-        'sound_text3' => 'BGMと足音に耳を澄ませながら、音の響きとともに進む探索をお楽しみください。',
+        'sound_text3' => '4つの迷宮それぞれのBGMと足音に耳を澄ませながら、音の響きとともに進む探索をお楽しみください。',
         'sound_definition_title' => 'DRONE MUSIC とは',
         'sound_definition' => 'メロディやリズムを極限までそぎ落とし、持続音そのものを主役に据えて、微細な音のゆらぎや倍音、音響の質感に意識を集中させる実験的な音楽表現。1960年代にラ・モンテ・ヤングらが確立し、その後アンビエントや現代音楽、ロック、メタルの文脈などにも広がりました。',
         // 06 CREDITS：見出しと制作スタッフ紹介。改行は表示幅に応じて折り返す。
@@ -100,9 +102,10 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_close' => '閉じる',
         'goods_dialog_title' => '商品画像の拡大表示',
         'goods_heading2' => 'グッズ',
-        'goods_intro1' => '第一弾',
-        // 2商品共通の予定価格表記。商品ごとに別価格を設定する場合はキーと表示箇所を分ける。
-        'goods_price' => '予定販売価格：〇〇〇円（税込）',
+        'goods_intro1' => 'ラインナップ第一弾',
+        // 商品別の予定販売価格（税込）。価格を変更する場合は日英の各キーを更新する。
+        'goods_keychain_price' => '予定販売価格：1,000円（税込）',
+        'goods_stand_price' => '予定販売価格：1,500円（税込）',
         'goods_section_aria' => 'RusTrata official goods',
         'goods_card1_title' => 'ロゴ・アクリル・キーホルダー',
         'goods_card1_desc' => 'RusTrataロゴをそのまま活かした、透明感のあるアクリルキーホルダー。左チェーン仕様の存在感あるデザインです。',
@@ -112,7 +115,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_description_label' => '商品説明',
 
         'goods_sales_text' => 'Bandcamp・ライブ会場にて販売予定',
-        'goods_keychain_alt' => 'RusTrata 公式アクリルキーホルダーの商品イメージ',
+        'goods_keychain_alt' => 'RusTrata 公式アクリルキーホルダーの商品イメージ。仕様：サイズ約70mm、厚さ3mm、素材アクリル。',
         'goods_stand_alt' => 'RusTrata 公式アクリルスタンドの商品イメージ',
 
         // ENTRANCE：ログインフォームの案内・ボタン・エラーメッセージ。
@@ -144,7 +147,9 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         // 01 ABOUT：見出し、本文、強調箇所。text2_timer / text2_highlight は強調表示される。
         'about_heading1' => 'In the depths of darkness,',
         'about_heading2' => 'a forgotten sanctuary awaits.',
-        'about_text1' => 'Somewhere in the world lies an underground labyrinth known as the “One-Way Corridor of No Return,” where an ancient relic is said to rest. It is feared that no one who enters can return alive. Orlik, a seasoned adventurer, arrives at its entrance. Play as Orlik in this first-person dungeon crawler, guided by torchlight as you retrieve the ancient relic and seek a way out of the labyrinth.',
+        'about_text1_before' => 'Somewhere in the world lies a network of underground labyrinths known as the “One-Way Corridor of No Return,” where an ancient relic is said to rest. It is feared that no one who enters can return alive. Orlik, a seasoned adventurer, arrives at the entrance. In this first-person dungeon crawler, play as Orlik and brave ',
+        'about_text1_highlight' => 'a labyrinth randomly selected from four',
+        'about_text1_after' => ' as you retrieve the ancient relic and seek a way out.',
         'about_text2_before' => 'Collect the key near the entrance to start the ',
         'about_text2_timer' => 'ten-minute countdown',
         'about_text2_after_timer' => '. Find all ',
@@ -155,7 +160,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'sound_heading2' => 'another labyrinth.',
         'sound_text1' => 'The RusTrata soundtrack features drone music designed by Hirotsugu Takubo.',
         'sound_text2' => 'Rather than guiding explorers with a prominent melody, sustained tones with shifting light and shade evoke cold stone, flickering torchlight, and the feeling of being enveloped in darkness.',
-        'sound_text3' => 'Listen closely to the soundtrack and your footsteps, and enjoy exploring to the resonance of sound.',
+        'sound_text3' => 'Listen closely to the soundtrack of each of the four labyrinths and to your footsteps, and enjoy exploring to the resonance of sound.',
         'sound_definition_title' => 'WHAT IS DRONE MUSIC?',
         'sound_definition' => 'Drone music is an experimental form of music that strips melody and rhythm to a minimum, focusing on sustained tones, subtle fluctuations, overtones, and sonic textures. Established in the 1960s by pioneers such as La Monte Young, it later spread into ambient music, contemporary music, rock, and metal.',
         // 06 CREDITS：見出しと制作スタッフ紹介。改行は表示幅に応じて折り返す。
@@ -207,9 +212,10 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_close' => 'Close',
         'goods_dialog_title' => 'Enlarged product image',
         'goods_heading2' => 'GOODS',
-        'goods_intro1' => 'FIRST RELEASE',
-        // 2商品共通の予定価格表記。商品ごとに別価格を設定する場合はキーと表示箇所を分ける。
-        'goods_price' => 'Planned price: TBD (JPY, tax included)',
+        'goods_intro1' => 'FIRST LINEUP',
+        // 商品別の予定販売価格（税込）。価格を変更する場合は日英の各キーを更新する。
+        'goods_keychain_price' => 'Planned price: 1,000 JPY (tax included)',
+        'goods_stand_price' => 'Planned price: 1,500 JPY (tax included)',
         'goods_section_aria' => 'RusTrata official goods',
         'goods_card1_title' => 'LOGO ACRYLIC KEYCHAIN',
         'goods_card1_desc' => 'A clear acrylic keychain featuring the original RusTrata logo, with a distinctive left-side chain attachment.',
@@ -219,7 +225,7 @@ RETRO MODEでは、1回のタップで1マス移動します。',
         'goods_description_label' => 'DESCRIPTION',
 
         'goods_sales_text' => 'Planned for sale on Bandcamp and at live venues.',
-        'goods_keychain_alt' => 'RusTrata logo acrylic keychain concept image. Example specifications: 50–70 mm, depending on design; 3 mm thick; acrylic, with single- or double-sided printing.',
+        'goods_keychain_alt' => 'RusTrata logo acrylic keychain concept image. Specifications: approximately 70 mm; 3 mm thick; acrylic.',
         'goods_stand_alt' => 'Orlik acrylic stand concept image, with high-definition printing, clear acrylic and a transparent base.',
 
         // ENTRANCE：ログインフォームの案内・ボタン・エラーメッセージ。
@@ -359,7 +365,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=controls-goods-20261207-v21">
+    <link rel="stylesheet" href="portal.css?v=hero-20261208-v29">
   </head>
   <body>
     <div class="ambient"></div>
@@ -424,7 +430,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                  autoplay loop muted playsinline webkit-playsinline preload="auto"
                  disablepictureinpicture controlslist="nodownload noremoteplayback"
                  aria-hidden="true">
-            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261207-v6" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261207-v6-ios-level40" type="video/mp4">
+            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261208-v27" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261207-v6-ios-level40" type="video/mp4">
           </video>
         </div>
         <div class="hero-layout shell">
@@ -471,7 +477,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           <h2><?= $t('about_heading1') ?><br><em><?= $t('about_heading2') ?></em></h2>
         </div>
         <div class="about-body">
-          <p><?= $t('about_text1') ?></p>
+          <p><?= $t('about_text1_before') ?><strong><?= $t('about_text1_highlight') ?></strong><?= $t('about_text1_after') ?></p>
           <p><?= $t('about_text2_before') ?><strong><?= $t('about_text2_timer') ?></strong><?= $t('about_text2_after_timer') ?><strong><?= $t('about_text2_highlight') ?></strong><?= $t('about_text2_after') ?></p>
           <div class="stats" aria-label="Dungeon game statistics">
             <div><strong>05</strong><span>KEYS</span></div>
@@ -638,8 +644,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
             <div class="goods-grid">
               <article class="goods-card">
                 <figure class="goods-card-image">
-                  <a class="goods-image-trigger" href="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png?v=20261207-v21" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
-                    <img loading="lazy" src="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png?v=20261207-v21" alt="<?= $t('goods_keychain_alt') ?>">
+                  <a class="goods-image-trigger" href="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png?v=20261208-v25" aria-haspopup="dialog" aria-label="<?= $t('goods_keychain_alt') ?> — <?= $t('goods_zoom') ?>">
+                    <img loading="lazy" src="portal_assets/goods_keychain<?= $lang === 'en' ? '_en' : '' ?>.png?v=20261208-v25" alt="<?= $t('goods_keychain_alt') ?>">
                     <span class="goods-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg><?= $t('goods_zoom') ?></span>
                   </a>
                 </figure>
@@ -647,7 +653,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                   <span class="goods-label"><?= $t('goods_image_label') ?></span>
                   <h3><?= $t('goods_card1_title') ?></h3>
                   <span class="goods-label goods-label-description"><?= $t('goods_description_label') ?></span>
-                  <p class="goods-price"><?= $t('goods_price') ?></p>
+                  <p class="goods-price"><?= $t('goods_keychain_price') ?></p>
                   <p><?= $t('goods_card1_desc') ?></p>
                 </div>
               </article>
@@ -662,7 +668,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                   <span class="goods-label"><?= $t('goods_image_label') ?></span>
                   <h3><?= $t('goods_card2_title') ?></h3>
                   <span class="goods-label goods-label-description"><?= $t('goods_description_label') ?></span>
-                  <p class="goods-price"><?= $t('goods_price') ?></p>
+                  <p class="goods-price"><?= $t('goods_stand_price') ?></p>
                   <p><?= $t('goods_card2_desc') ?></p>
                 </div>
               </article>
@@ -990,13 +996,14 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     </script>
     <script>
       (() => {
-        // PC版CONTROLS：見出し下端からセクション下端までの中央に3カードを配置する。
+        // PC版CONTROLS：見出し上の装飾線からの余白と、見出し下からカードまでの余白を揃える。
         // --rustrata-controls-center-offset は上下移動量（CSS px）。画像・文字・枠線の大きさは維持。
         const section = document.getElementById('controls');
         const heading = section?.querySelector('.controls-section-top h2');
+        const rule = section?.querySelector('.controls-overline-row');
         const intro = section?.querySelector('.controls-section-top');
         const cards = section?.querySelector('.controls-cards');
-        if (!section || !heading || !intro || !cards) return;
+        if (!section || !heading || !rule || !intro || !cards) return;
         const desktop = matchMedia('(pointer: fine)');
         const root = document.documentElement;
         let pending = false;
@@ -1009,8 +1016,9 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           const group = cards.getBoundingClientRect();
           if (!group.height) return;
           const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
-          // 上下の余白が等しくなる移動量。極端に短い画面では重なり防止を優先する。
-          const desired = (title.bottom + bounds.bottom - group.top - group.bottom) / 2;
+          // 見出し上の実測余白を下にも適用。極端に短い画面では重なり防止を優先する。
+          const upperGap = Math.max(0, title.top - rule.getBoundingClientRect().bottom);
+          const desired = title.bottom + upperGap - group.top;
           const earliest = intro.getBoundingClientRect().bottom + 8 * zoom - group.top;
           const latest = bounds.bottom - 8 * zoom - group.bottom;
           const offset = earliest <= latest ? Math.max(earliest, Math.min(desired, latest)) : 0;
@@ -1023,7 +1031,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         if (document.fonts?.ready) document.fonts.ready.then(schedule);
         if ('ResizeObserver' in window) {
           const observer = new ResizeObserver(schedule);
-          for (const element of [section, heading, intro, cards]) observer.observe(element);
+          for (const element of [section, rule, heading, intro, cards]) observer.observe(element);
         }
         schedule();
       })();
