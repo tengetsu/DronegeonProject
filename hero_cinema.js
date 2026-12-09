@@ -77,7 +77,7 @@
     function alignHeroLogo() {
       alignmentPending = false;
       hero.style.removeProperty('--rustrata-hero-align-y');
-      if (!desktopPointer.matches || isPhone() || root.classList.contains('rustrata-tablet-pc')) return;
+      if ((!desktopPointer.matches && !root.classList.contains('rustrata-tablet-pc')) || isPhone()) return;
       const copyBounds = copy.getBoundingClientRect();
       if (!copyBounds.height || !login.getBoundingClientRect().height) return;
       const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1; // PC縮小モードの倍率。

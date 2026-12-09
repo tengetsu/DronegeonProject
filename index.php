@@ -247,22 +247,20 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" id="rustrata-viewport">
     <script>
-      /*
-       * Tablet desktop layout: tablets retain the same PC composition in both
-       * orientations; portrait fits 2 stages and landscape fits 1 stage, even when their natural CSS viewport is only 768/810px.
-       * Phone viewports are untouched. Run BEFORE portal.css loads to avoid a
-       * visible switch from the phone layout to the PC layout.
-       */
+      /* 端末判定：スマホ・タブレットの端末情報を優先する。
+         不明なタッチ端末は短辺768px/1024pxを目安にする。
+         PCのウィンドウ縮小は従来のPC比例縮小モードを維持する。 */
       (() => {
         const ua = navigator.userAgent || '';
         const isIPad = /iPad/i.test(ua) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        // 画面の短辺を基準に端末を判定。600px未満のタッチ画面をスマホとして扱う。
         const shortSide = Math.min(Number(screen.width) || 9999, Number(screen.height) || 9999);
-        const smallTouchScreen = navigator.maxTouchPoints > 0 && shortSide < 600;
-        const explicitTablet = /Tablet|PlayBook|Silk|Kindle/i.test(ua);
-        const isOtherTablet = explicitTablet || (/Android/i.test(ua) && !/Mobile/i.test(ua) && !smallTouchScreen);
-        const isPhone = !isIPad && !explicitTablet && (/iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua) || smallTouchScreen);
+        const touchPrimary = navigator.maxTouchPoints > 0 &&
+          (matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches);
+        const explicitTablet = /Tablet|PlayBook|Silk|Kindle/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+        const explicitPhone = /iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua);
+        const isTablet = isIPad || explicitTablet || (!explicitPhone && touchPrimary && shortSide >= 768 && shortSide < 1024);
+        const isPhone = !isTablet && (explicitPhone || (touchPrimary && shortSide < 768));
         if (isPhone) {
           const root = document.documentElement;
           root.classList.add('rustrata-phone');
@@ -301,34 +299,103 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           window.addEventListener('orientationchange', onWidthChange, {passive: true});
           return;
         }
-        if (!isIPad && !isOtherTablet) return;
+        if (!isTablet) return;
 
-        document.documentElement.classList.add('rustrata-tablet-pc');
-        const viewportMeta = document.getElementById('rustrata-viewport');
-        const minDesktopWidth = 1024; // タブレットで維持するPCレイアウトの最小仮想幅（CSS px）。
+        // タブレットはFHD基準の仮想CSS画面を使用し、PCと同じメディアクエリ・列構成を共有する。
+        // initial-scale/max-scale/user-scalableを固定しないため、ピンチズームと横方向の移動は可能。
+        const root = document.documentElement;
+        root.classList.add('rustrata-tablet-pc');
+        document.getElementById('rustrata-viewport').content = 'width=1920,viewport-fit=cover';
+        let lastPortrait, lastPhysicalWidth, measured = false, timer;
+        function physicalPortrait() {
+          const type = screen.orientation?.type;
+          if (type?.startsWith('portrait')) return true;
+          if (type?.startsWith('landscape')) return false;
+          if (typeof window.orientation === 'number') return Math.abs(window.orientation) !== 90;
+          return matchMedia('(orientation: portrait)').matches;
+        }
+        function captureTabletViewport() {
+          const portrait = physicalPortrait();
+          const vv = window.visualViewport;
+          const width = root.clientWidth || window.innerWidth;
+          // ピンチ中やviewportメタ反映前は再計算しない。実際の回転・ウィンドウ幅変更時だけ計測する。
+          root.classList.toggle('rustrata-tablet-portrait', portrait);
+          if (lastPortrait !== portrait) {
+            measured = false;
+            root.style.removeProperty('--rustrata-initial-vh');
+          }
+          lastPortrait = portrait;
+          if (width < 1900 || (vv && Math.abs(vv.width - width) > 4)) return;
+          const physicalWidth = vv ? vv.width * vv.scale : width;
+          if (measured && Math.abs(physicalWidth - lastPhysicalWidth) < 3) return;
+          const height = vv?.height || window.innerHeight;
+          if (!(height > 0)) return;
+          lastPhysicalWidth = physicalWidth;
+          measured = true;
+          root.style.setProperty('--rustrata-initial-vh', `${height / 100}px`);
+        }
+        function scheduleTabletViewport() {
+          clearTimeout(timer);
+          timer = setTimeout(captureTabletViewport, 180);
+        }
+        captureTabletViewport();
+        document.addEventListener('DOMContentLoaded', scheduleTabletViewport, {once:true});
+        window.addEventListener('pageshow', scheduleTabletViewport);
+        window.addEventListener('resize', scheduleTabletViewport, {passive:true});
+        window.addEventListener('orientationchange', scheduleTabletViewport, {passive:true});
+        screen.orientation?.addEventListener?.('change', scheduleTabletViewport);
+        window.visualViewport?.addEventListener('resize', scheduleTabletViewport, {passive:true});
 
-        function applyTabletDesktopViewport() {
-          // screen.width/height represent CSS pixels on iPadOS. Keep the full
-          // natural width for a wide iPad in landscape, but never let portrait
-          // become narrower than the desktop breakpoint.
-          const portrait = matchMedia('(orientation: portrait)').matches;
-          const screenWidth = Number(screen.width) || minDesktopWidth;
-          const screenHeight = Number(screen.height) || minDesktopWidth;
-          const naturalWidth = portrait
-            ? Math.min(screenWidth, screenHeight)
-            : Math.max(screenWidth, screenHeight);
-          const layoutWidth = Math.max(minDesktopWidth, Math.round(naturalWidth));
-          const next = `width=${layoutWidth},viewport-fit=cover`;
-          if (viewportMeta.content !== next) viewportMeta.content = next;
+        // V33：通常倍率では横方向の文書スクロールを発生させない。
+        // 仮想FHDの初期倍率は端末により1未満。visualViewport.scaleを初期倍率と比較し、
+        // ツールバーの高さ変化や数pxの丸め誤差だけでは拡大扱いにしない。
+        const tabletVisual = window.visualViewport;
+        let horizontalPending = false;
+        let fitScale = 0, fitWidth = 0, fitDeviceWidth = 0, fitPortrait;
+        function syncTabletHorizontal() {
+          horizontalPending = false;
+          const layoutWidth = root.clientWidth || window.innerWidth;
+          const portrait = physicalPortrait();
+          let zoomed = false;
+          if (tabletVisual && layoutWidth >= 1900 && tabletVisual.width > 0 && tabletVisual.scale > 0) {
+            const deviceWidth = tabletVisual.width * tabletVisual.scale;
+            const fitsLayout = Math.abs(tabletVisual.width - layoutWidth) <= 4;
+            // 回転・実際の表示幅変更時のみ基準を更新。高さだけの変化では更新しない。
+            const widthChanged = Math.abs(deviceWidth - fitDeviceWidth) > Math.max(12, fitDeviceWidth * .05);
+            if (!fitScale || fitPortrait !== portrait || fitWidth !== layoutWidth || widthChanged) {
+              fitScale = deviceWidth / layoutWidth;
+              fitWidth = layoutWidth;
+              fitDeviceWidth = deviceWidth;
+              fitPortrait = portrait;
+            } else if (fitsLayout) {
+              fitScale = tabletVisual.scale;
+              fitDeviceWidth = deviceWidth;
+            }
+            // 拡大開始は1.5%以上、解除は0.5%以内。小さな変動による切替を防ぐ。
+            const threshold = root.classList.contains('rustrata-tablet-zoomed') ? 1.005 : 1.015;
+            zoomed = tabletVisual.scale > fitScale * threshold &&
+              tabletVisual.width < layoutWidth - (threshold - 1) * layoutWidth;
+          }
+          const wasZoomed = root.classList.contains('rustrata-tablet-zoomed');
+          root.classList.toggle('rustrata-tablet-zoomed', zoomed);
+          // 通常倍率に戻る際の残留位置だけを補正。縦スクロール中の連続補正はしない。
+          if (wasZoomed && !zoomed && !root.classList.contains('goods-dialog-open') && Math.abs(window.scrollX) > 0.5) {
+            window.scrollTo({left: 0, top: window.scrollY, behavior: 'instant'});
+          }
         }
-        applyTabletDesktopViewport();
-        window.addEventListener('orientationchange', applyTabletDesktopViewport);
-        window.addEventListener('resize', applyTabletDesktopViewport, {passive: true});
-        // Browser viewport rotation and some iPadOS multitasking transitions
-        // do not emit orientationchange consistently.
-        if (screen.orientation?.addEventListener) {
-          screen.orientation.addEventListener('change', applyTabletDesktopViewport);
+        function scheduleTabletHorizontal() {
+          if (!horizontalPending) {
+            horizontalPending = true;
+            requestAnimationFrame(syncTabletHorizontal);
+          }
         }
+        syncTabletHorizontal();
+        document.addEventListener('DOMContentLoaded', scheduleTabletHorizontal, {once:true});
+        window.addEventListener('pageshow', scheduleTabletHorizontal);
+        window.addEventListener('resize', scheduleTabletHorizontal, {passive:true});
+        window.addEventListener('orientationchange', scheduleTabletHorizontal, {passive:true});
+        screen.orientation?.addEventListener?.('change', scheduleTabletHorizontal);
+        tabletVisual?.addEventListener('resize', scheduleTabletHorizontal, {passive:true});
       })();
     </script>
     <script>
@@ -365,7 +432,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=hero-20261208-v29">
+    <link rel="stylesheet" href="portal.css?v=tablet-scrollbar-20261209-v34">
   </head>
   <body>
     <div class="ambient"></div>
@@ -820,7 +887,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
 
 
         function setMenuOpen(open) {
-          const mobile = mobileBreakpoint.matches;
+          const mobile = mobileBreakpoint.matches && !root.classList.contains('rustrata-tablet-pc');
           const isOpen = Boolean(open && mobile);
           header.classList.toggle('menu-open', isOpen);
           toggle.setAttribute('aria-expanded', String(isOpen));
@@ -973,7 +1040,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           const latest = bounds.bottom - bottomInset - group.bottom;
           const offset = earliest <= latest
             ? Math.max(earliest, Math.min(desired, latest))
-            : Math.min(desired, latest);
+            : (document.documentElement.classList.contains('rustrata-tablet-pc') ? 0 : Math.min(desired, latest));
           cards.style.setProperty('--rustrata-about-card-offset', `${(offset / zoom).toFixed(2)}px`);
         }
         function scheduleAdjust() {
@@ -1010,7 +1077,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         function centerControls() {
           pending = false;
           cards.style.removeProperty('--rustrata-controls-center-offset');
-          if (!desktop.matches || root.classList.contains('rustrata-phone') || root.classList.contains('rustrata-tablet-pc')) return;
+          if ((!desktop.matches && !root.classList.contains('rustrata-tablet-pc')) || root.classList.contains('rustrata-phone')) return;
           const bounds = section.getBoundingClientRect();
           const title = heading.getBoundingClientRect();
           const group = cards.getBoundingClientRect();
@@ -1074,6 +1141,6 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       })();
     </script>
     <script defer src="portal_hourglass.js?v=branding-20261207-v14"></script>
-    <script defer src="hero_cinema.js?v=hero-controls-20261207-v17"></script>
+    <script defer src="hero_cinema.js?v=tablet-20261209-v30"></script>
   </body>
 </html>
