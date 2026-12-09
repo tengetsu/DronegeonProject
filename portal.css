@@ -6732,19 +6732,6 @@ html.rustrata-tablet-pc:not(.goods-dialog-open) body {
   touch-action: auto;
 }
 
-/* V33 タブレット：通常倍率では横方向の文書スクロール領域を作らない。
-   overflow-x=横のはみ出しを抑制。clip未対応のSafari等ではhiddenを使用。
-   touch-action=縦スワイプとピンチズームは許可し、通常時の横スワイプを抑える。
-   拡大中はこの条件から外れ、V30の上下左右の移動設定に戻る。
-   商品拡大モーダルのスクロールロック、V30の寸法・列構成は変更しない。 */
-html.rustrata-tablet-pc:not(.rustrata-tablet-zoomed):not(.goods-dialog-open),
-html.rustrata-tablet-pc:not(.rustrata-tablet-zoomed):not(.goods-dialog-open) body {
-  overflow-x: hidden;
-  overflow-x: clip;
-  overscroll-behavior-x: none;
-  touch-action: pan-y pinch-zoom;
-}
-
 /* 2026-11-15 | RusTrata: 10-second sand-and-flip animation.
    The original wordmark and ornamental T do not move. Canvas, mask and
    engraving share a single rotor, so sand stays attached during the turn. */
@@ -8244,11 +8231,23 @@ html.rustrata-tablet-pc main { max-width: 100%; }
   }
 }
 
-/* V34：タブレットの通常倍率時だけ横スクロールバーを非表示にする。
-   :horizontal=横方向のみ。縦スクロールバー・ピンチズームには干渉しない。
-   拡大判定はV33のまま。SafariのOS側の表示インジケータはCSSの制御対象外の場合がある。 */
-html.rustrata-tablet-pc:not(.rustrata-tablet-zoomed):not(.goods-dialog-open)::-webkit-scrollbar:horizontal,
-html.rustrata-tablet-pc:not(.rustrata-tablet-zoomed):not(.goods-dialog-open) body::-webkit-scrollbar:horizontal {
-  display: none;
-  height: 0;
+/* V35：タブレットの通常表示では文書幅を仮想viewport幅に収める。
+   文書の横スクロールはルートのhiddenで制限するが、touch-actionはautoのまま。
+   ピンチ後のVisual Viewportの横移動はブラウザ本来の機能に任せる。
+   clipは本文の横方向だけに適用し、縦方向は切り取らず、スクロールコンテナも作らない。
+   SafariのネイティブスクロールインジケータはCSSで強制非表示にできない場合がある。 */
+html.rustrata-tablet-pc:not(.goods-dialog-open) {
+  overflow-x: hidden;
+}
+html.rustrata-tablet-pc body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+@supports (overflow: clip) {
+  html.rustrata-tablet-pc main#top {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
 }

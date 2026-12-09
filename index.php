@@ -301,11 +301,10 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         }
         if (!isTablet) return;
 
-        // タブレットはFHD基準の仮想CSS画面を使用し、PCと同じメディアクエリ・列構成を共有する。
-        // initial-scale/max-scale/user-scalableを固定しないため、ピンチズームと横方向の移動は可能。
+        // タブレット：実viewportのまま、V37のFHD基準寸法を個別に換算する。
+        // ブラウザのピンチズーム・拡大時の画面移動は制限しない。
         const root = document.documentElement;
         root.classList.add('rustrata-tablet-pc');
-        document.getElementById('rustrata-viewport').content = 'width=1920,viewport-fit=cover';
         let lastPortrait, lastPhysicalWidth, measured = false, timer;
         function physicalPortrait() {
           const type = screen.orientation?.type;
@@ -325,8 +324,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
             root.style.removeProperty('--rustrata-initial-vh');
           }
           lastPortrait = portrait;
-          if (width < 1900 || (vv && Math.abs(vv.width - width) > 4)) return;
-          const physicalWidth = vv ? vv.width * vv.scale : width;
+          if (!(width > 0) || (vv && Math.abs(vv.scale - 1) > .02)) return;
+          const physicalWidth = width;
           if (measured && Math.abs(physicalWidth - lastPhysicalWidth) < 3) return;
           const height = vv?.height || window.innerHeight;
           if (!(height > 0)) return;
@@ -346,56 +345,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         screen.orientation?.addEventListener?.('change', scheduleTabletViewport);
         window.visualViewport?.addEventListener('resize', scheduleTabletViewport, {passive:true});
 
-        // V33：通常倍率では横方向の文書スクロールを発生させない。
-        // 仮想FHDの初期倍率は端末により1未満。visualViewport.scaleを初期倍率と比較し、
-        // ツールバーの高さ変化や数pxの丸め誤差だけでは拡大扱いにしない。
-        const tabletVisual = window.visualViewport;
-        let horizontalPending = false;
-        let fitScale = 0, fitWidth = 0, fitDeviceWidth = 0, fitPortrait;
-        function syncTabletHorizontal() {
-          horizontalPending = false;
-          const layoutWidth = root.clientWidth || window.innerWidth;
-          const portrait = physicalPortrait();
-          let zoomed = false;
-          if (tabletVisual && layoutWidth >= 1900 && tabletVisual.width > 0 && tabletVisual.scale > 0) {
-            const deviceWidth = tabletVisual.width * tabletVisual.scale;
-            const fitsLayout = Math.abs(tabletVisual.width - layoutWidth) <= 4;
-            // 回転・実際の表示幅変更時のみ基準を更新。高さだけの変化では更新しない。
-            const widthChanged = Math.abs(deviceWidth - fitDeviceWidth) > Math.max(12, fitDeviceWidth * .05);
-            if (!fitScale || fitPortrait !== portrait || fitWidth !== layoutWidth || widthChanged) {
-              fitScale = deviceWidth / layoutWidth;
-              fitWidth = layoutWidth;
-              fitDeviceWidth = deviceWidth;
-              fitPortrait = portrait;
-            } else if (fitsLayout) {
-              fitScale = tabletVisual.scale;
-              fitDeviceWidth = deviceWidth;
-            }
-            // 拡大開始は1.5%以上、解除は0.5%以内。小さな変動による切替を防ぐ。
-            const threshold = root.classList.contains('rustrata-tablet-zoomed') ? 1.005 : 1.015;
-            zoomed = tabletVisual.scale > fitScale * threshold &&
-              tabletVisual.width < layoutWidth - (threshold - 1) * layoutWidth;
-          }
-          const wasZoomed = root.classList.contains('rustrata-tablet-zoomed');
-          root.classList.toggle('rustrata-tablet-zoomed', zoomed);
-          // 通常倍率に戻る際の残留位置だけを補正。縦スクロール中の連続補正はしない。
-          if (wasZoomed && !zoomed && !root.classList.contains('goods-dialog-open') && Math.abs(window.scrollX) > 0.5) {
-            window.scrollTo({left: 0, top: window.scrollY, behavior: 'instant'});
-          }
-        }
-        function scheduleTabletHorizontal() {
-          if (!horizontalPending) {
-            horizontalPending = true;
-            requestAnimationFrame(syncTabletHorizontal);
-          }
-        }
-        syncTabletHorizontal();
-        document.addEventListener('DOMContentLoaded', scheduleTabletHorizontal, {once:true});
-        window.addEventListener('pageshow', scheduleTabletHorizontal);
-        window.addEventListener('resize', scheduleTabletHorizontal, {passive:true});
-        window.addEventListener('orientationchange', scheduleTabletHorizontal, {passive:true});
-        screen.orientation?.addEventListener?.('change', scheduleTabletHorizontal);
-        tabletVisual?.addEventListener('resize', scheduleTabletHorizontal, {passive:true});
+        // 横方向の移動はブラウザ標準。倍率に応じたタッチ操作制限は行わない。
       })();
     </script>
     <script>
@@ -432,7 +382,11 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <meta name="theme-color" content="#0a0909">
     <meta name="description" content="<?= $t('page_description') ?>">
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
-    <link rel="stylesheet" href="portal.css?v=tablet-scrollbar-20261209-v34">
+    <script>
+      // PC・スマホはV37の既存CSS。タブレットのみV37から派生した実寸CSSを使う。
+      document.write('<link rel="stylesheet" href="' + (document.documentElement.classList.contains('rustrata-tablet-pc') ? 'portal_tablet.css?v=tablet-physical-v38' : 'portal.css?v=tablet-native-pan-20261209-v35') + '">');
+    </script>
+    <noscript><link rel="stylesheet" href="portal.css?v=tablet-native-pan-20261209-v35"></noscript>
   </head>
   <body>
     <div class="ambient"></div>
@@ -947,7 +901,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                               typeof document.exitFullscreen === 'function';
         function updateFullscreenUI() {
           const active = Boolean(document.fullscreenElement);
-          const visible = canFullscreen && landscapePhone.matches;
+          const visible = canFullscreen && landscapePhone.matches && !document.documentElement.classList.contains('rustrata-tablet-pc');
           fsButton.hidden = !visible;
           fsButton.setAttribute('aria-pressed', String(active));
           fsButton.setAttribute('aria-label', active ? fsButton.dataset.fullscreenOff : fsButton.dataset.fullscreenOn);
@@ -989,14 +943,15 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         if (!frame) return;
         const desktop = window.matchMedia('(pointer: fine), (min-width: 1001px) and (pointer: coarse)');
         function syncBandcampSize() {
-          if (!desktop.matches) {
+          const tablet = document.documentElement.classList.contains('rustrata-tablet-pc');
+          if (!desktop.matches && !tablet) {
             frame.style.removeProperty('--rustrata-bandcamp-scale');
             return;
           }
           const width = frame.offsetWidth; // unscaled layout pixels; CSS zoom is applied once by the parent
           if (!width) return;
           frame.style.setProperty('--rustrata-bandcamp-scale',
-            String(Math.min(1.5, width / 350)) /* Bandcampの拡大上限1.5倍、プレイヤー基準幅350px。 */);
+            String(Math.min(tablet ? 1.5 * document.documentElement.clientWidth / 1920 : 1.5, width / 350)) /* Bandcampの拡大上限1.5倍、プレイヤー基準幅350px。 */);
         }
         if ('ResizeObserver' in window) {
           const resizeObserver = new ResizeObserver(syncBandcampSize);
@@ -1024,7 +979,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         function adjustCards() {
           scheduled = false;
           cards.style.setProperty('--rustrata-about-card-offset', '0px');
-          if (!desktop.matches) return;
+          if (!desktop.matches && !document.documentElement.classList.contains('rustrata-tablet-pc')) return;
 
           const bounds = section.getBoundingClientRect();
           const text = paragraph.getBoundingClientRect();
@@ -1086,8 +1041,9 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
           // 見出し上の実測余白を下にも適用。極端に短い画面では重なり防止を優先する。
           const upperGap = Math.max(0, title.top - rule.getBoundingClientRect().bottom);
           const desired = title.bottom + upperGap - group.top;
-          const earliest = intro.getBoundingClientRect().bottom + 8 * zoom - group.top;
-          const latest = bounds.bottom - 8 * zoom - group.bottom;
+          const unit = root.classList.contains('rustrata-tablet-pc') ? root.clientWidth / 1920 : zoom;
+          const earliest = intro.getBoundingClientRect().bottom + 8 * unit - group.top;
+          const latest = bounds.bottom - 8 * unit - group.bottom;
           const offset = earliest <= latest ? Math.max(earliest, Math.min(desired, latest)) : 0;
           cards.style.setProperty('--rustrata-controls-center-offset', `${(offset / zoom).toFixed(3)}px`);
         }
@@ -1112,6 +1068,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
         function fitGoods() {
           pending = false;
           const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+          const tablet = document.documentElement.classList.contains('rustrata-tablet-pc');
+          if (tablet && window.visualViewport && Math.abs(window.visualViewport.scale - 1) > .02) return;
           const viewport = window.visualViewport?.height || window.innerHeight;
           const available = Math.max(0, (viewport - header.getBoundingClientRect().height) / zoom);
           goods.style.setProperty('--goods-available', `${available}px`);
@@ -1141,6 +1099,6 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       })();
     </script>
     <script defer src="portal_hourglass.js?v=branding-20261207-v14"></script>
-    <script defer src="hero_cinema.js?v=tablet-20261209-v30"></script>
+    <script defer src="hero_cinema.js?v=tablet-20261209-v38"></script>
   </body>
 </html>

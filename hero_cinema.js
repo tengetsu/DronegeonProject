@@ -83,7 +83,8 @@
       const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1; // PC縮小モードの倍率。
       // 2行目キャッチコピーの下端を基準にする。
       const target = login.getBoundingClientRect().bottom - copyBounds.bottom;
-      const safeBottom = release.getBoundingClientRect().top - copyBounds.bottom - 8 * zoom;
+      const unit = root.classList.contains('rustrata-tablet-pc') ? root.clientWidth / 1920 : zoom;
+      const safeBottom = release.getBoundingClientRect().top - copyBounds.bottom - 8 * unit;
       const shift = Math.min(target, safeBottom);
       hero.style.setProperty('--rustrata-hero-align-y', `${(shift / zoom).toFixed(3)}px`);
     }
