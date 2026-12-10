@@ -384,9 +384,9 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
     <script>
       // PC・スマホはV37の既存CSS。タブレットのみV37から派生した実寸CSSを使う。
-      document.write('<link rel="stylesheet" href="' + (document.documentElement.classList.contains('rustrata-tablet-pc') ? 'portal_tablet.css?v=tablet-physical-v38' : 'portal.css?v=tablet-native-pan-20261209-v35') + '">');
+      document.write('<link rel="stylesheet" href="' + (document.documentElement.classList.contains('rustrata-tablet-pc') ? 'portal_tablet.css?v=tablet-physical-v44' : 'portal.css?v=credits-20261210-v44') + '">');
     </script>
-    <noscript><link rel="stylesheet" href="portal.css?v=tablet-native-pan-20261209-v35"></noscript>
+    <noscript><link rel="stylesheet" href="portal.css?v=credits-20261210-v44"></noscript>
   </head>
   <body>
     <div class="ambient"></div>
@@ -451,7 +451,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                  autoplay loop muted playsinline webkit-playsinline preload="auto"
                  disablepictureinpicture controlslist="nodownload noremoteplayback"
                  aria-hidden="true">
-            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261208-v27" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261207-v6-ios-level40" type="video/mp4">
+            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261209-v41" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261209-v41" type="video/mp4">
           </video>
         </div>
         <div class="hero-layout shell">
@@ -717,6 +717,8 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                   <dt>
                     <span class="credits-role">DIRECTION / SOUND DESIGN</span>
                     <span class="credits-person-name">HIROTSUGU TAKUBO</span>
+                    <!-- 紹介画像：名前の直下に全体を表示。元画像の縦横比を維持する。 -->
+                    <img class="credits-person-portrait" src="portal_assets/credits_hirotsugu_takubo.webp" alt="HIROTSUGU TAKUBO" width="1088" height="1445" loading="lazy" decoding="async">
                   </dt>
                   <dd class="credits-person-bio credits-director-bio"><?= $t('credits_director_bio') ?></dd>
                 </div>
@@ -724,11 +726,13 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                   <dt>
                     <span class="credits-role">GAME/WEB/UI/UX DESIGN</span>
                     <span class="credits-person-name">TSUTOMU KANEKO</span>
+                    <!-- 紹介画像：名前の直下に全体を表示。元画像の縦横比を維持する。 -->
+                    <img class="credits-person-portrait" src="portal_assets/credits_tsutomu_kaneko.webp" alt="TSUTOMU KANEKO" width="1024" height="1536" loading="lazy" decoding="async">
                   </dt>
                   <dd class="credits-person-bio"><?= $t('credits_game_designer_bio') ?></dd>
                 </div>
               </dl>
-              <div class="credits-thanks">
+              <div class="credits-entry credits-thanks">
                 <span>SPECIAL THANKS</span>
                 <p><?= $t('credits_special_thanks') ?></p>
               </div>

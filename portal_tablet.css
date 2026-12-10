@@ -8245,3 +8245,51 @@ html.rustrata-tablet-pc:not(.goods-dialog-open) body { overflow-x: clip; overflo
 html.rustrata-tablet-pc main#top { max-width: 100%; overflow-x: clip; overflow-y: visible; }
 /* Bandcampの内部表示は350×470のまま、プレイヤーだけを物理表示幅に合わせる。 */
 html.rustrata-tablet-pc #sound .sound-bandcamp-only .sound-bandcamp-player { width: 350px; min-width: 350px; height: 470px; min-height: 470px; }
+
+/* V42：06-CREDITSの名前直下に紹介イラストを追加。
+   width=画像の最大幅 / height=元画像の比率 / margin-top=名前との間隔。
+   既存の自己紹介文と名前の配置を維持し、画像は切り取らない。 */
+#credits .credits-entry dt > .credits-person-portrait {
+  display: block;
+  width: min(100%, calc(200 * var(--rustrata-desktop-px)));
+  height: auto;
+  margin: calc(12 * var(--rustrata-desktop-px)) 0 0;
+  border: 1px solid #544330;
+  box-sizing: border-box;
+}
+
+/* V43：SPECIAL THANKSも自己紹介と同じグリッドを使用。
+   見出しは役職列、本文は自己紹介文の列に揃える。スマホ縦は従来通り縦積み。
+   既存の文字装飾・上余白を維持し、追加の区切り線は表示しない。 */
+#credits .credits-entry.credits-thanks {
+  padding: 0;
+  border: 0;
+  align-items: start;
+}
+#credits .credits-entry.credits-thanks > p {
+  margin: 0;
+  min-width: 0;
+  text-align: left;
+}
+
+
+/* V44：SPECIAL THANKSの行の下端から06-CREDITSセクションの下端までの
+   空き領域の中央に特典説明文を配置する。上下の最小余白を均等に確保し、
+   長文や狭い画面ではセクションが自然に伸びる。本文の書体・横揃えは維持。 */
+#credits.section {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+#credits > .shell {
+  flex: 1 0 auto;
+}
+#credits .credits-header,
+#credits .credits-layout {
+  flex-shrink: 0;
+}
+#credits .credits-gift-note {
+  flex-shrink: 0;
+  margin-block: auto;
+  padding-block: calc(53 * var(--rustrata-desktop-px));
+}
