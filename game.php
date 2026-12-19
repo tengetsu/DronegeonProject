@@ -179,6 +179,10 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
 <html lang="<?= $gameLanguage ?>">
   <head>
     <meta charset="utf-8">
+    <!-- ブラウザタブとホーム画面用のアイコン -->
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=53">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=53">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=53">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title><?= $g('browserTitle') ?></title>
     <meta name="rustrata-language-token" content="<?= htmlspecialchars($_SESSION['rustrata_language_token'], ENT_QUOTES, 'UTF-8') ?>">

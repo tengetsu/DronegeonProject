@@ -7702,8 +7702,6 @@ html.goods-dialog-open, html.goods-dialog-open body {
   html:not(.rustrata-tablet-pc) .hero-outer .hero-copy.hero-copy-mincho { position: static; text-align: center; margin: 0; width: 100%; max-width: 100%; }
   /* 調整: object-position=画像・動画の表示位置 */
   html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video { object-position: center center; }
-  /* 調整: object-fit=画像・動画の収め方 */
-  html:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video.is-phone-title { object-fit: contain; }
   /* 調整: justify-content=主軸の配置 / align-items=交差軸の配置 / padding=内側余白 / background=背景色・背景画像 */
   html:not(.rustrata-tablet-pc) .phone-entrance-slot:not([hidden]) {
     display: flex; justify-content: center; align-items: center; box-sizing: border-box;
@@ -7753,8 +7751,6 @@ html.rustrata-phone-video[lang="ja"] .credits-section .credits-director-bio {
   html.rustrata-phone-video #goods .goods-grid { grid-template-columns: minmax(0,1fr); gap: 22px; }
   /* 調整: object-fit=画像・動画の収め方 / object-position=画像・動画の表示位置 */
   html.rustrata-phone-video .hero-outer > .hero .hero-cinema-video { object-fit: cover; object-position: center; }
-  /* 調整: object-fit=画像・動画の収め方 */
-  html.rustrata-phone-video .hero-outer > .hero .hero-cinema-video.is-phone-title { object-fit: contain; }
 }
 @media (orientation: landscape) {
   /* 調整: grid-template-columns=列数・列幅 / gap=要素間隔 */
@@ -8255,8 +8251,8 @@ html.rustrata-tablet-pc body {
 
 /* V40 スマホ版HERO：通常の映像はヘッダーと同じ上端を基準に表示する。
    object-position=動画の位置。coverで縦方向が切れる場合も上端は残し、下端側で調整する。
-   横画面のcontain、終盤のロゴ・告知の全体表示、PC・タブレットは従来どおり。 */
-html.rustrata-phone-video:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video:not(.is-phone-title) {
+   横画面のcontain、PC・タブレットは従来どおり。ロゴ・告知も本編と同じ表示倍率・位置に統一。 */
+html.rustrata-phone-video:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video {
   object-position: center top;
 }
 
@@ -8320,5 +8316,13 @@ html.rustrata-phone #credits .credits-gift-note {
 @media (orientation: landscape) {
   html.rustrata-phone #credits .credits-gift-note {
     padding-block: calc((clamp(38px, 5vw, 54px) + clamp(24px, calc(6 * var(--rustrata-initial-vh, 1dvh)), 42px)) / 2);
+  }
+}
+   
+/* V48：スマホ縦画面は本編・ロゴ・告知を通して同じ倍率で表示する。 */
+@media (orientation: portrait) {
+  html.rustrata-phone-video:not(.rustrata-tablet-pc) .hero-outer > .hero .hero-cinema-video {
+    object-fit: cover;
+    object-position: center top;
   }
 }

@@ -245,6 +245,10 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
 <html lang="<?= $lang ?>">
   <head>
     <meta charset="utf-8">
+    <!-- ブラウザタブとホーム画面用のアイコン -->
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=53">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=53">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=53">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" id="rustrata-viewport">
     <script>
       /* 端末判定：スマホ・タブレットの端末情報を優先する。
@@ -384,9 +388,9 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
     <title>RusTrata // Dungeon Drone Crawler — The Sunken Sanctum</title>
     <script>
       // PC・スマホはV37の既存CSS。タブレットのみV37から派生した実寸CSSを使う。
-      document.write('<link rel="stylesheet" href="' + (document.documentElement.classList.contains('rustrata-tablet-pc') ? 'portal_tablet.css?v=tablet-physical-v44' : 'portal.css?v=credits-20261210-v44') + '">');
+      document.write('<link rel="stylesheet" href="' + (document.documentElement.classList.contains('rustrata-tablet-pc') ? 'portal_tablet.css?v=tablet-physical-v44' : 'portal.css?v=hero-20261219-v48') + '">');
     </script>
-    <noscript><link rel="stylesheet" href="portal.css?v=credits-20261210-v44"></noscript>
+    <noscript><link rel="stylesheet" href="portal.css?v=hero-20261219-v48"></noscript>
   </head>
   <body>
     <div class="ambient"></div>
@@ -451,7 +455,7 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
                  autoplay loop muted playsinline webkit-playsinline preload="auto"
                  disablepictureinpicture controlslist="nodownload noremoteplayback"
                  aria-hidden="true">
-            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261209-v41" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261209-v41" type="video/mp4">
+            <source data-desktop-src="portal_assets/RusTrata_Hero_Movie_2027.mp4?v=20261209-v41" data-portrait-src="portal_assets/RusTrata_Hero_Movie_Portrait_2027.mp4?v=20261219-v48" type="video/mp4">
           </video>
         </div>
         <div class="hero-layout shell">
@@ -1103,6 +1107,6 @@ $t = static fn(string $key): string => htmlspecialchars($translations[$lang][$ke
       })();
     </script>
     <script defer src="portal_hourglass.js?v=branding-20261207-v14"></script>
-    <script defer src="hero_cinema.js?v=tablet-20261209-v38"></script>
+    <script defer src="hero_cinema.js?v=hero-20261219-v48"></script>
   </body>
 </html>

@@ -30,17 +30,13 @@
       startMovie();
     }
   }
-  // 34.25秒以降はロゴ・告知の全体が入る表示に切り替える。動画を差し替えた場合は時刻も更新。
-  function updateTitleFit() { if (video) video.classList.toggle('is-phone-title', isPhone() && video.currentTime >= 34.25); }
+  // V48：縦動画内でロゴ・告知の余白を確保し、再生中の表示倍率を統一する。
   if (video) { video.muted = true; video.defaultMuted = true; video.loop = true; }
   syncPhone();
-  updateTitleFit();
   for (const query of [phoneQuery, portraitQuery]) {
-    if (query.addEventListener) query.addEventListener('change', () => {syncPhone(); updateTitleFit();});
-    else query.addListener(() => {syncPhone(); updateTitleFit();});
+    if (query.addEventListener) query.addEventListener('change', syncPhone);
+    else query.addListener(syncPhone);
   }
-  video?.addEventListener('timeupdate', updateTitleFit);
-  video?.addEventListener('seeked', updateTitleFit);
   if (header && about) {
     let pending = false;
     function updateHeader() {
