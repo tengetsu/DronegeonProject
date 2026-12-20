@@ -83,13 +83,13 @@ const KEY_MUSIC_FADE_MS = 2000;
 const musicTracks = [
     ['hg_cs3', 0.36], ['hg_d3', 0.60], ['hg_gs3', 0.72],
     ['hg_c4', 0.64], ['hg_f4', 0.70]
-].map(([id, level], index) => {
+].map(([id, level]) => {
     const audio = new Audio();
-    audio.preload = index ? 'none' : 'auto';
+    audio.preload = 'none';
     audio.loop = true;
     audio.src = 'asset.php?file=' + id;
-    audio.addEventListener('error', () => console.warn('RUSTRATA: BGM load failed:', id));
-    return { audio, level, gain: null, active: false, started: null, pending: false };
+
+    return { id, audio, level, attempt: 0, retries: 0, offset: 0, needsInput: false, retryTimer: 0, watchdog: 0, gain: null, active: false, started: null, pending: false };
 });
 let musicContext = null;
 let musicEnding = null;
@@ -144,39 +144,121 @@ function syncMasterVolume() {
         syncMasterVolume();
     });
 }
-function playMusicTrack(track) {
-    if (track.pending || musicStopped || musicEnding) return;
+// 最初の鍵と次の鍵だけを先読みし、長尺音源5本の同時読み込みを避ける。
+function preloadKeyMusic(track) {
+    if (track && !track.active) track.audio.preload = 'auto';
+}
+function cancelRecovery(track) {
+    clearTimeout(track.retryTimer);
+    clearTimeout(track.watchdog);
+    track.retryTimer = track.watchdog = 0;
+}
+function canRecover(track) {
+    return track.active && !musicEnding && !musicStopped;
+}
+function retryMusic(track, reason) {
+    if (!canRecover(track) || track.retryTimer) return;
+    clearTimeout(track.watchdog);
+    track.watchdog = 0;
+    console.warn('RUSTRATA BGM:', track.id, reason, track.audio.error?.code, track.audio.readyState);
+    if (track.retries >= 3) {
+        track.needsInput = true;
+        return;
+    }
+    const delay = [750, 1800, 4000][track.retries++];
+    track.retryTimer = setTimeout(() => {
+        track.retryTimer = 0;
+        if (canRecover(track)) playMusicTrack(track, true);
+    }, delay);
+}
+// 一時的なバッファ待ちでは曲を巻き戻さず、再生位置が進まない場合だけ復旧する。
+function watchMusic(track) {
+    if (!canRecover(track) || track.watchdog || track.retryTimer || track.needsInput) return;
+    const position = track.audio.currentTime;
+    track.watchdog = setTimeout(() => {
+        track.watchdog = 0;
+        if (!canRecover(track)) return;
+        if (track.audio.currentTime === position) retryMusic(track, 'no progress');
+        else if (track.audio.readyState < 3) watchMusic(track);
+    }, 12000);
+}
+function playMusicTrack(track, reload = false) {
+    if (!canRecover(track) || (track.pending && !reload)) return;
+    const audio = track.audio;
+    const attempt = ++track.attempt;
     track.pending = true;
-    track.audio.play().catch(error => {
-        if (!musicStopped) console.warn('RUSTRATA: BGM playback', error);
-    }).finally(() => { track.pending = false; });
+    track.needsInput = false;
+    if (reload || audio.error) {
+        cancelRecovery(track);
+        const offset = audio.currentTime || track.offset;
+        track.offset = offset;
+        audio.load();
+        if (offset > 0) {
+            try { audio.currentTime = offset; } catch (_) { /* シーク非対応時は先頭から再開 */ }
+        }
+    }
+    watchMusic(track);
+    audio.play().catch(error => {
+        if (attempt !== track.attempt || !canRecover(track)) return;
+        if (error.name === 'NotAllowedError') {
+            cancelRecovery(track);
+            track.needsInput = true;
+            console.warn('RUSTRATA BGM: waiting for user input', track.id);
+        } else retryMusic(track, error.name);
+    }).finally(() => {
+        if (attempt === track.attempt) track.pending = false;
+    });
 }
 let keyMusicReady = false;
 function initKeyMusic() {
-    if (keyMusicReady) return;
+    if (keyMusicReady || MAP_VARIANT !== 1) return;
     keyMusicReady = true;
     prepareDungeonMusic();
     resumeMusicContext();
     syncMasterVolume();
-    // 開始ボタンの操作で各プレーヤーの再生を許可し、無音のまま待機。
     for (const track of musicTracks) {
-        track.audio.preload = track === musicTracks[0] ? 'auto' : 'metadata';
-        track.audio.play().catch(() => {});
-        track.audio.pause();
+        const audio = track.audio;
+        audio.addEventListener('playing', () => {
+            if (!canRecover(track)) return;
+            cancelRecovery(track);
+            track.needsInput = false;
+            if (track.started === null) {
+                track.started = performance.now();
+                syncMasterVolume();
+            }
+        });
+        audio.addEventListener('timeupdate', () => {
+            if (audio.currentTime > track.offset + 1) {
+                track.offset = audio.currentTime;
+                track.retries = 0;
+            }
+        });
+        audio.addEventListener('error', () => retryMusic(track, 'media error'));
+        for (const type of ['waiting', 'stalled']) audio.addEventListener(type, () => watchMusic(track));
     }
+    preloadKeyMusic(musicTracks[0]);
 }
 function addKeyMusic(count) {
     const track = musicTracks[count - 1];
-    if (!track || track.active || musicEnding || musicStopped) return;
+    if (!keyMusicReady || !track || track.active || musicEnding || musicStopped) return;
     track.active = true;
-    if (musicTracks[count]) musicTracks[count].audio.preload = 'auto';
-    // 通信待ちでフェードが短くならないよう、再生開始から2秒を計る。
-    track.audio.addEventListener('playing', () => {
-        if (musicStopped || musicEnding) return;
-        track.started = performance.now();
-        syncMasterVolume();
-    }, { once: true });
+    resumeMusicContext();
     playMusicTrack(track);
+    preloadKeyMusic(musicTracks[count]);
+}
+function recoverKeyMusic(event) {
+    if (!keyMusicReady || musicStopped || musicEnding || !gameStarted || won) return;
+    resumeMusicContext();
+    for (const track of musicTracks) {
+        if (!track.active || track.retryTimer || track.pending) continue;
+        if (track.needsInput || track.audio.paused || track.audio.error) {
+            if (track.retries >= 3) {
+                if (event?.repeat) continue;
+                track.retries = 0;
+                playMusicTrack(track, true);
+            } else playMusicTrack(track);
+        }
+    }
 }
 function fadeDungeonMusic(ms) {
     if (musicEnding || musicStopped) return;
@@ -189,6 +271,7 @@ function stopDungeonMusic() {
     musicStopped = true;
     cancelAnimationFrame(musicFrame);
     for (const track of musicTracks) {
+        cancelRecovery(track);
         if (track.gain) track.gain.value = 0;
         track.audio.pause();
     }
@@ -263,13 +346,14 @@ function update3DWalkingSe(isMoving) {
     }
 }
 // スマホでも操作時に足音の音量設定を同期する。
-function syncRusTrataAudioOnInput() {
-    if (gameStarted && !won && !musicEnding) {
-        resumeMusicContext();
-        for (const track of musicTracks) {
-            if (track.active && track.audio.paused && !track.audio.error) playMusicTrack(track);
-        }
-    }
+document.addEventListener('pointerup', recoverKeyMusic, {capture:true});
+document.addEventListener('touchend', recoverKeyMusic, {capture:true, passive:true});
+window.addEventListener('online', recoverKeyMusic);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) recoverKeyMusic();
+});
+function syncRusTrataAudioOnInput(event) {
+    recoverKeyMusic(event);
     try {
         prepareWalkingAudio();
     }
