@@ -1332,7 +1332,7 @@ body.retro-mode #mobile-controls .move-key {
 #rustrata-darkness-curtain {
   --rustrata-shadow-radius: 2500px;
   --rustrata-shadow-start: 2500px;
-  --rustrata-shadow-duration: 4700ms;
+  --rustrata-shadow-duration: 5000ms;
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -1536,7 +1536,7 @@ body.retro-mode #mobile-controls .move-key {
 #rustrata-relic-flash {
   --rustrata-flash-x: 50%;
   --rustrata-flash-y: 50%;
-  --rustrata-victory-flash-ms: 4200ms;
+  --rustrata-victory-flash-ms: 5000ms;
   --rustrata-flood-radius: 1px;
   --rustrata-flood-max: 3500px;
   position: fixed;

@@ -186,7 +186,7 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title><?= $g('browserTitle') ?></title>
     <meta name="rustrata-language-token" content="<?= htmlspecialchars($_SESSION['rustrata_language_token'], ENT_QUOTES, 'UTF-8') ?>">
-    <link rel="stylesheet" href="asset.php?file=style.css&amp;v=branding-20261207-v14">
+    <link rel="stylesheet" href="asset.php?file=style.css&amp;v=music-20261220-v56">
   </head>
   <body data-rustrata-map="<?= $selectedMap ?>">
     <!-- CONFIGの翻訳辞書。変更時は上部の $cfgTranslations を編集する。 -->
@@ -326,6 +326,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=localization-20261207-v15"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=music-20261220-v56"></script>
   </body>
 </html>

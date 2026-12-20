@@ -77,26 +77,121 @@ let brightnessMultiplier = 1.0;
 let masterVolume = 0.8;
 // 効果音初期音量（0〜1）。
 let sfxVolume = 0.8;
-// Background music: save BGM/Live-at-hisomine_-July-2026.mp3.
-// Audio is served through the authenticated PHP endpoint: asset.php?file=bgm.
-// Browsers permit playback after a user gesture (ENTER THE DUNGEON).
-const dungeonBgm = new Audio('asset.php?file=bgm');
-dungeonBgm.loop = true;
-dungeonBgm.preload = 'auto';
-dungeonBgm.volume = masterVolume;
-dungeonBgm.addEventListener('error', () => {
-    console.warn('RUSTRATA: BGM could not be loaded. Check the BGM folder and filename.');
+// 第1ダンジョンのBGM。取得順は C#3 → D3 → G#3 → C4 → F4。
+// 長尺音源を一括デコードせず、認証済みの音声をストリーミングする。
+const KEY_MUSIC_FADE_MS = 2000;
+const musicTracks = [
+    ['hg_cs3', 0.36], ['hg_d3', 0.60], ['hg_gs3', 0.72],
+    ['hg_c4', 0.64], ['hg_f4', 0.70]
+].map(([id, level], index) => {
+    const audio = new Audio();
+    audio.preload = index ? 'none' : 'auto';
+    audio.loop = true;
+    audio.src = 'asset.php?file=' + id;
+    audio.addEventListener('error', () => console.warn('RUSTRATA: BGM load failed:', id));
+    return { audio, level, gain: null, active: false, started: null, pending: false };
 });
-function syncMasterVolume() {
-    dungeonBgm.volume = Math.max(0, Math.min(1, masterVolume));
+let musicContext = null;
+let musicEnding = null;
+let musicStopped = false;
+let musicFrame = 0;
+
+// iPhoneでも音量を調整できるように、開始操作の中で音声経路を作る。
+function prepareDungeonMusic() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    try {
+        musicContext = new Context();
+        const limiter = musicContext.createDynamicsCompressor();
+        limiter.threshold.value = -4;
+        limiter.knee.value = 3;
+        limiter.ratio.value = 16;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.18;
+        limiter.connect(musicContext.destination);
+        for (const track of musicTracks) {
+            const gain = musicContext.createGain();
+            gain.gain.value = 0;
+            gain.connect(limiter);
+            musicContext.createMediaElementSource(track.audio).connect(gain);
+            track.gain = gain.gain;
+        }
+    } catch (error) {
+        console.warn('RUSTRATA: BGM fallback to media volume', error);
+    }
 }
-function startDungeonBgm() {
-    syncMasterVolume();
-    if (!dungeonBgm.paused)
-        return;
-    dungeonBgm.play().catch(error => {
-        console.warn('RUSTRATA: BGM playback was blocked or the file could not be decoded.', error);
+function resumeMusicContext() {
+    if (musicContext && musicContext.state !== 'running' && !musicStopped)
+        musicContext.resume().catch(error => console.warn('RUSTRATA: audio resume', error));
+}
+function syncMasterVolume() {
+    if (musicStopped) return;
+    const now = performance.now();
+    const out = musicEnding ? Math.max(0, 1 - (now - musicEnding.start) / musicEnding.ms) : 1;
+    let changing = !!musicEnding;
+    for (const track of musicTracks) {
+        // 終了演出に入った時点の音量から全パートを同時に下げる。
+        const elapsed = (musicEnding ? musicEnding.start : now) - track.started;
+        const amount = track.started === null ? 0 : Math.min(1, elapsed / KEY_MUSIC_FADE_MS);
+        if (track.started !== null && amount < 1) changing = true;
+        const volume = Math.max(0, Math.min(1, masterVolume * track.level * amount * out));
+        if (track.gain) track.gain.value = volume;
+        else track.audio.volume = volume;
+    }
+    if (out === 0) return stopDungeonMusic();
+    if (changing && !musicFrame) musicFrame = requestAnimationFrame(() => {
+        musicFrame = 0;
+        syncMasterVolume();
     });
+}
+function playMusicTrack(track) {
+    if (track.pending || musicStopped || musicEnding) return;
+    track.pending = true;
+    track.audio.play().catch(error => {
+        if (!musicStopped) console.warn('RUSTRATA: BGM playback', error);
+    }).finally(() => { track.pending = false; });
+}
+let keyMusicReady = false;
+function initKeyMusic() {
+    if (keyMusicReady) return;
+    keyMusicReady = true;
+    prepareDungeonMusic();
+    resumeMusicContext();
+    syncMasterVolume();
+    // 開始ボタンの操作で各プレーヤーの再生を許可し、無音のまま待機。
+    for (const track of musicTracks) {
+        track.audio.preload = track === musicTracks[0] ? 'auto' : 'metadata';
+        track.audio.play().catch(() => {});
+        track.audio.pause();
+    }
+}
+function addKeyMusic(count) {
+    const track = musicTracks[count - 1];
+    if (!track || track.active || musicEnding || musicStopped) return;
+    track.active = true;
+    if (musicTracks[count]) musicTracks[count].audio.preload = 'auto';
+    // 通信待ちでフェードが短くならないよう、再生開始から2秒を計る。
+    track.audio.addEventListener('playing', () => {
+        if (musicStopped || musicEnding) return;
+        track.started = performance.now();
+        syncMasterVolume();
+    }, { once: true });
+    playMusicTrack(track);
+}
+function fadeDungeonMusic(ms) {
+    if (musicEnding || musicStopped) return;
+    musicEnding = { start: performance.now(), ms };
+    syncMasterVolume();
+    setTimeout(stopDungeonMusic, ms);
+}
+function stopDungeonMusic() {
+    if (musicStopped) return;
+    musicStopped = true;
+    cancelAnimationFrame(musicFrame);
+    for (const track of musicTracks) {
+        if (track.gain) track.gain.value = 0;
+        track.audio.pause();
+    }
 }
 let soundEffectsEnabled = true;
 // The sealed wall moves only when all five keys have been collected.
@@ -169,6 +264,12 @@ function update3DWalkingSe(isMoving) {
 }
 // スマホでも操作時に足音の音量設定を同期する。
 function syncRusTrataAudioOnInput() {
+    if (gameStarted && !won && !musicEnding) {
+        resumeMusicContext();
+        for (const track of musicTracks) {
+            if (track.active && track.audio.paused && !track.audio.error) playMusicTrack(track);
+        }
+    }
     try {
         prepareWalkingAudio();
     }
@@ -921,6 +1022,7 @@ function checkDungeonKeyPickup() {
             continue;
         key.collected = true;
         collectedKeyCount++;
+        addKeyMusic(collectedKeyCount);
         if (key.cell.gx === 3 && key.cell.gz === 1 && keyQuestDeadline === null)
             keyQuestDeadline = performance.now() + KEY_QUEST_DURATION_MS;
         updateKeyQuestHud();
@@ -1192,7 +1294,7 @@ startButton.addEventListener('click', () => {
     syncMobileGameConfigButton();
     updateKeyQuestHud();
     applyRetroMode(); // Reveal the map only after starting, never over the title.
-    startDungeonBgm();
+    initKeyMusic();
     overlay.style.opacity = '0';
     overlay.style.pointerEvents = 'none';
     if (window.matchMedia('(pointer: fine)').matches) {
@@ -1261,7 +1363,7 @@ function showGateOpeningMessage(kind = 'gateOpened') {
 // ==================================================
 // Slow, gentle transitions. Deliberately avoid abrupt flashes or hard edges.
 // ゲームオーバー時に暗転する時間（ミリ秒）。
-const RUSTRATA_GAME_OVER_FADE_MS = 4700;       // Outer shadows close in and darken over ~4.7 s
+const RUSTRATA_GAME_OVER_FADE_MS = 5000;
 // 勝利時に遺物が白く発光するまでの時間（ミリ秒）。
 const RUSTRATA_VICTORY_GLOW_MS = 1400;        // 0–1.4 s: white flame-like relic core
 // 勝利時の光線演出の長さ（ミリ秒）。
@@ -1269,16 +1371,15 @@ const RUSTRATA_VICTORY_RAYS_MS = 3400;        // 1.4–4.8 s: soft rays leak out
 // 勝利時の白い光が広がり始めるまでの待ち時間（ミリ秒）。
 const RUSTRATA_VICTORY_FLOOD_DELAY_MS = 3250; // 3.25 s: hazy white bloom starts
 // 勝利時の白い光が画面を満たす時間（ミリ秒）。
-const RUSTRATA_VICTORY_FLASH_MS = 4200;       // 3.25–7.45 s: bloom fills the entire screen
+const RUSTRATA_VICTORY_FLASH_MS = 5000;       // 3.25–8.25 s: bloom fills the entire screen
 
 function finishExpeditionState(kind) {
-    // Both endings halt movement, footsteps, BGM, CONFIG and pointer capture.
+    // Both endings halt movement, footsteps, CONFIG and pointer capture.
     if (won) return false;
     won = true;
     gameStarted = false;
     endingState = kind;
     syncMobileGameConfigButton();
-    dungeonBgm.pause();
     stopWalkingSe();
     stopRetroFootstep();
     wallMovesSe.pause();
@@ -1293,6 +1394,7 @@ function finishExpeditionState(kind) {
 }
 
 function showEndingScreen(kind) {
+    stopDungeonMusic();
     endingState = 'finished';
     // Keep a FULLY OPAQUE ending backdrop, so the dungeon and relic cannot
     // show through when the result text appears. GAME OVER remains dark.
@@ -1331,12 +1433,14 @@ function beginGameOver() {
     // Reach all viewport corners, including tall phones and ultrawide screens.
     curtain.style.setProperty('--rustrata-shadow-start', `${Math.ceil(Math.hypot(innerWidth, innerHeight) * 1.35)}px`);
     document.body.appendChild(curtain);
-    requestAnimationFrame(() => curtain.classList.add('rustrata-darkness-closing'));
-    setTimeout(() => {
-        // Finish with true black, regardless of color gradients or viewport shape.
-        curtain.classList.add('rustrata-darkness-complete');
-        showEndingScreen('gameOver');
-    }, RUSTRATA_GAME_OVER_FADE_MS + 100);
+    requestAnimationFrame(() => {
+        curtain.classList.add('rustrata-darkness-closing');
+        fadeDungeonMusic(RUSTRATA_GAME_OVER_FADE_MS);
+        setTimeout(() => {
+            curtain.classList.add('rustrata-darkness-complete');
+            showEndingScreen('gameOver');
+        }, RUSTRATA_GAME_OVER_FADE_MS);
+    });
 }
 
 function winGame() {
@@ -1385,12 +1489,15 @@ function winGame() {
     document.body.appendChild(flood);
 
     setTimeout(() => radiance.classList.add('rustrata-relic-radiance-expand'), RUSTRATA_VICTORY_GLOW_MS);
-    setTimeout(() => flood.classList.add('rustrata-relic-flash-expand'), RUSTRATA_VICTORY_FLOOD_DELAY_MS);
     setTimeout(() => {
-        flood.classList.add('rustrata-relic-flash-complete');
-        showEndingScreen('victory');
-        radiance.remove();
-    }, RUSTRATA_VICTORY_FLOOD_DELAY_MS + RUSTRATA_VICTORY_FLASH_MS);
+        flood.classList.add('rustrata-relic-flash-expand');
+        fadeDungeonMusic(RUSTRATA_VICTORY_FLASH_MS);
+        setTimeout(() => {
+            flood.classList.add('rustrata-relic-flash-complete');
+            showEndingScreen('victory');
+            radiance.remove();
+        }, RUSTRATA_VICTORY_FLASH_MS);
+    }, RUSTRATA_VICTORY_FLOOD_DELAY_MS);
 }
 // ==================================================
 // Configuration UI
@@ -1514,7 +1621,7 @@ document.querySelector('#back-to-title').addEventListener('click', () => {
         return;
     stopWalkingSe();
     stopRetroFootstep();
-    dungeonBgm.pause();
+    stopDungeonMusic();
     wallMovesSe.pause();
     window.location.reload();
 });

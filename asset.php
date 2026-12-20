@@ -5,12 +5,18 @@ if (!rustrata_logged_in()) {
     http_response_code(403);
     exit('Forbidden');
 }
+// 複数の音源を並行配信できるよう、認証後にセッションロックを解放。
+session_write_close();
 $files = [
+    'hg_cs3' => ['BGM/HurdyGurdy_Cs3.mp3', 'audio/mpeg'],
+    'hg_d3' => ['BGM/HurdyGurdy_D3.mp3', 'audio/mpeg'],
+    'hg_gs3' => ['BGM/HurdyGurdy_Gs3.mp3', 'audio/mpeg'],
+    'hg_c4' => ['BGM/HurdyGurdy_C4.mp3', 'audio/mpeg'],
+    'hg_f4' => ['BGM/HurdyGurdy_F4.mp3', 'audio/mpeg'],
     'style.css' => ['style.css', 'text/css; charset=utf-8'],
     'game.js' => ['game.js', 'text/javascript; charset=utf-8'],
     'walk' => ['SE/Walk.mp3', 'audio/mpeg'],
     'wall' => ['SE/The Wall Moves.mp3', 'audio/mpeg'],
-    'bgm' => ['BGM/Live-at-hisomine_-July-2026.mp3', 'audio/mpeg'],
 ];
 $key = (string)($_GET['file'] ?? '');
 if (!array_key_exists($key, $files)) {
