@@ -284,6 +284,11 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
           <div id="resolution-status" class="config-status"></div>
         </div>
         <div class="config-section">
+          <div hidden style="margin-bottom:12px">
+            <h3>BGM · MAP 01</h3>
+            <div id="music-status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace;color:#e8d4ac"></div>
+            <button type="button" class="config-back" id="music-retry">BGMの再生を再試行</button>
+          </div>
           <h3 data-config-i18n="seCheck"><?= $cfg('seCheck') ?></h3>
           <button type="button" id="test-walk-se" class="config-back" data-config-i18n="testSE"><?= $cfg('testSE') ?></button>
           <p id="se-test-status" role="status" style="font-size:12px;line-height:1.8;color:#d4bb91;min-height:1.8em"></p>
@@ -326,6 +331,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=music-20261220-v57"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=music-20261221-v58"></script>
   </body>
 </html>

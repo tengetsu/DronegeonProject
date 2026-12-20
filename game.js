@@ -78,7 +78,7 @@ let masterVolume = 0.8;
 // 効果音初期音量（0〜1）。
 let sfxVolume = 0.8;
 // 第1ダンジョンのBGM。取得順は C#3 → D3 → G#3 → C4 → F4。
-// 長尺音源を一括デコードせず、認証済みの音声をストリーミングする。
+// 長尺音源を一括デコードせず、認証済みの音声を順番に読み込む。
 const KEY_MUSIC_FADE_MS = 2000;
 const musicTracks = [
     ['hg_cs3', 0.36], ['hg_d3', 0.60], ['hg_gs3', 0.72],
@@ -87,9 +87,9 @@ const musicTracks = [
     const audio = new Audio();
     audio.preload = 'none';
     audio.loop = true;
-    audio.src = 'asset.php?file=' + id;
+    const url = 'asset.php?file=' + id + '&v=58';
 
-    return { id, audio, level, attempt: 0, retries: 0, offset: 0, needsInput: false, retryTimer: 0, watchdog: 0, gain: null, active: false, started: null, pending: false };
+    return { id, url, bytes:0, audio, level, attempt: 0, retries: 0, offset: 0, needsInput: false, retryTimer: 0, watchdog: 0, gain: null, active: false, started: null, pending: false };
 });
 let musicContext = null;
 let musicEnding = null;
@@ -144,9 +144,80 @@ function syncMasterVolume() {
         syncMasterVolume();
     });
 }
-// 最初の鍵と次の鍵だけを先読みし、長尺音源5本の同時読み込みを避ける。
-function preloadKeyMusic(track) {
-    if (track && !track.active) track.audio.preload = 'auto';
+// 認証付きの通常GETで1曲ずつ取得。長いPCMには展開せず、圧縮音源のまま保持する。
+const musicNotes = ['C#3','D3','G#3','C4','F4'];
+let musicRequest = null;
+let musicQueueRunning = false;
+async function fetchMusicFile(track) {
+    const controller = new AbortController();
+    musicRequest = controller;
+    let timer;
+    const reset = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), 15000);
+    };
+    reset();
+    try {
+        track.bytes = 0;
+        const res = await fetch(track.url, {credentials:'same-origin', cache:'no-store', signal:controller.signal});
+        track.http = res.status;
+        if (res.status !== 200) throw new Error('HTTP ' + res.status);
+        if (!/^audio\/mpeg\b/i.test(res.headers.get('Content-Type') || '')) throw new Error('Not MP3');
+        const expected = Number(res.headers.get('Content-Length'));
+        let blob;
+        if (res.body?.getReader) {
+            const reader = res.body.getReader();
+            const parts = [];
+            while (true) {
+                const {value, done} = await reader.read();
+                if (done) break;
+                reset();
+                parts.push(value);
+                track.bytes += value.byteLength;
+            }
+            blob = new Blob(parts, {type:'audio/mpeg'});
+        } else blob = await res.blob();
+        track.bytes = blob.size;
+        if (blob.size < 1024 || (expected && !res.headers.get('Content-Encoding') && expected !== blob.size))
+            throw new Error('Incomplete MP3');
+        return blob;
+    } finally {
+        clearTimeout(timer);
+        controller.abort();
+        musicRequest = null;
+    }
+}
+async function queueMusicFiles() {
+    if (musicQueueRunning || musicStopped || musicEnding || MAP_VARIANT !== 1) return;
+    musicQueueRunning = true;
+    try {
+        for (const track of musicTracks) {
+            if (musicStopped || musicEnding) break;
+            if (track.local || track.direct) continue;
+            track.loading = true;
+            for (let i=0; i<2 && !musicStopped && !musicEnding; i++) {
+                try {
+                    const file = await fetchMusicFile(track);
+                    if (musicStopped || musicEnding) return;
+                    track.local = URL.createObjectURL(file);
+                    track.audio.src = track.local;
+                    track.audio.preload = 'auto';
+                    break;
+                } catch (err) {
+                    track.problem = err.name === 'AbortError' ? 'Timeout' : err.message;
+                    if ([401,403,404].includes(track.http) || musicStopped || musicEnding) break;
+                }
+            }
+            track.loading = false;
+            if (musicStopped || musicEnding) return;
+            // 一括取得ができない環境では従来の認証付き再生を残す。
+            if (!track.local) {
+                track.direct = true;
+                track.audio.src = track.url;
+            }
+            if (track.active) playMusicTrack(track);
+        }
+    } finally { musicQueueRunning = false; }
 }
 function cancelRecovery(track) {
     clearTimeout(track.retryTimer);
@@ -183,6 +254,7 @@ function watchMusic(track) {
     }, 12000);
 }
 function playMusicTrack(track, reload = false) {
+    if (!track.local && !track.direct) return;
     if (!canRecover(track) || (track.pending && !reload)) return;
     const audio = track.audio;
     const attempt = ++track.attempt;
@@ -200,6 +272,7 @@ function playMusicTrack(track, reload = false) {
     watchMusic(track);
     audio.play().catch(error => {
         if (attempt !== track.attempt || !canRecover(track)) return;
+        track.playError = error.name;
         if (error.name === 'NotAllowedError') {
             cancelRecovery(track);
             track.needsInput = true;
@@ -236,7 +309,7 @@ function initKeyMusic() {
         audio.addEventListener('error', () => retryMusic(track, 'media error'));
         for (const type of ['waiting', 'stalled']) audio.addEventListener(type, () => watchMusic(track));
     }
-    preloadKeyMusic(musicTracks[0]);
+
 }
 function addKeyMusic(count) {
     const track = musicTracks[count - 1];
@@ -244,7 +317,7 @@ function addKeyMusic(count) {
     track.active = true;
     resumeMusicContext();
     playMusicTrack(track);
-    preloadKeyMusic(musicTracks[count]);
+
 }
 function recoverKeyMusic(event) {
     if (!keyMusicReady || musicStopped || musicEnding || !gameStarted || won) return;
@@ -262,6 +335,7 @@ function recoverKeyMusic(event) {
 }
 function fadeDungeonMusic(ms) {
     if (musicEnding || musicStopped) return;
+    musicRequest?.abort();
     musicEnding = { start: performance.now(), ms };
     syncMasterVolume();
     setTimeout(stopDungeonMusic, ms);
@@ -269,11 +343,13 @@ function fadeDungeonMusic(ms) {
 function stopDungeonMusic() {
     if (musicStopped) return;
     musicStopped = true;
+    musicRequest?.abort();
     cancelAnimationFrame(musicFrame);
     for (const track of musicTracks) {
         cancelRecovery(track);
         if (track.gain) track.gain.value = 0;
         track.audio.pause();
+        if (track.local) URL.revokeObjectURL(track.local);
     }
 }
 let soundEffectsEnabled = true;
@@ -2156,3 +2232,40 @@ animate();
 // Reached only when the module completed its setup and buttons are bound.
 window.__rustrataGameInitialized = true;
 window.dispatchEvent(new Event('rustrata:ready'));
+
+// CONFIGで音源の取得と再生を個別に確認。認証情報は表示しない。
+const musicStatus = document.getElementById('music-status');
+if (MAP_VARIANT === 1 && musicStatus) {
+    const panel = musicStatus.parentElement;
+    panel.hidden = false;
+    const retry = document.getElementById('music-retry');
+    const renderStatus = () => {
+        const en = currentConfigLanguage === 'en';
+        retry.textContent = en ? 'Resume BGM' : 'BGMの再生を再試行';
+        const lines = musicTracks.map((t,i) => {
+            const a = t.audio;
+            const state = t.loading ? (en?'Loading':'取得中') :
+                a.error ? 'MediaError ' + a.error.code :
+                t.needsInput ? (en?'Tap to resume':'操作待ち') :
+                t.active ? (a.paused || a.readyState < 3 ? (en?'Buffering':'再生待ち') : (en?'Playing':'再生中')) :
+                t.local ? (en?'Ready':'取得済み') : t.direct ? (en?'Streaming':'直接配信') : (en?'Queued':'待機');
+            return musicNotes[i]+'  '+state+'  '+(t.bytes/1e6).toFixed(1)+' MB  '+a.currentTime.toFixed(1)+'s'+
+                (t.problem?' / '+t.problem:t.http?' / HTTP '+t.http:'')+(t.playError?' / '+t.playError:'');
+        });
+        musicStatus.textContent = ['V58 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
+    };
+    retry.addEventListener('click', () => {
+        if (musicStopped || musicEnding) return;
+        resumeMusicContext();
+        for (const t of musicTracks) {
+            if (!t.active || t.loading || (!t.audio.paused && !t.audio.error && t.audio.readyState >= 3 && !t.needsInput)) continue;
+            t.retries = 0;
+            cancelRecovery(t);
+            playMusicTrack(t, true);
+        }
+        renderStatus();
+    });
+    setInterval(() => { if (configOpen) renderStatus(); }, 500);
+    renderStatus();
+}
+if (MAP_VARIANT === 1) queueMusicFiles().catch(e=>console.warn('RUSTRATA BGM', e));
