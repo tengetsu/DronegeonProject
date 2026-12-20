@@ -8,30 +8,38 @@ if (!rustrata_logged_in()) {
 // 複数の音源を並行配信できるよう、認証後にセッションロックを解放。
 session_write_close();
 $files = [
-    'hg_cs3' => ['BGM/HurdyGurdy_Cs3.mp3', 'audio/mpeg'],
-    'hg_d3' => ['BGM/HurdyGurdy_D3.mp3', 'audio/mpeg'],
-    'hg_gs3' => ['BGM/HurdyGurdy_Gs3.mp3', 'audio/mpeg'],
-    'hg_c4' => ['BGM/HurdyGurdy_C4.mp3', 'audio/mpeg'],
-    'hg_f4' => ['BGM/HurdyGurdy_F4.mp3', 'audio/mpeg'],
+    'hg_cs3' => ['BGM/Hurdy Gurdy C#3.mp3', 'audio/mpeg'],
+    'hg_d3' => ['BGM/Hurdy Gurdy D3.mp3', 'audio/mpeg'],
+    'hg_gs3' => ['BGM/Hurdy Gurdy G#3.mp3', 'audio/mpeg'],
+    'hg_c4' => ['BGM/Hurdy Gurdy C4.mp3', 'audio/mpeg'],
+    'hg_f4' => ['BGM/Hurdy Gurdy F4.mp3', 'audio/mpeg'],
     'style.css' => ['style.css', 'text/css; charset=utf-8'],
     'game.js' => ['game.js', 'text/javascript; charset=utf-8'],
     'walk' => ['SE/Walk.mp3', 'audio/mpeg'],
     'wall' => ['SE/The Wall Moves.mp3', 'audio/mpeg'],
 ];
 $key = (string)($_GET['file'] ?? '');
+// 認証後の診断用。ファイルの絶対パスは返さない。
+header('Cache-Control: private, no-store');
 if (!array_key_exists($key, $files)) {
+    header('X-RusTrata-Asset: unknown-key');
     http_response_code(404);
     exit;
 }
 [$relative, $mime] = $files[$key];
 $path = __DIR__ . '/' . $relative;
 if (!is_file($path)) {
+    header('X-RusTrata-Asset: missing-file');
     http_response_code(404);
     exit('Audio or asset file not found: ' . htmlspecialchars($relative));
 }
+if (!is_readable($path)) {
+    header('X-RusTrata-Asset: unreadable');
+    http_response_code(403);
+    exit;
+}
 header('Content-Type: ' . $mime);
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: private, no-store');
 $size = filesize($path);
 $start = 0;
 $end = $size - 1;

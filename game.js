@@ -87,7 +87,7 @@ const musicTracks = [
     const audio = new Audio();
     audio.preload = 'none';
     audio.loop = true;
-    const url = 'asset.php?file=' + id + '&v=58';
+    const url = 'asset.php?file=' + id + '&v=60';
 
     return { id, url, bytes:0, audio, level, attempt: 0, retries: 0, offset: 0, needsInput: false, retryTimer: 0, watchdog: 0, gain: null, active: false, started: null, pending: false };
 });
@@ -145,10 +145,10 @@ function syncMasterVolume() {
     });
 }
 // 認証付きの通常GETで1曲ずつ取得。長いPCMには展開せず、圧縮音源のまま保持する。
-const musicNotes = ['C#3','D3','G#3','C4','F4'];
+const musicTitles = ['Hurdy Gurdy C#3', 'Hurdy Gurdy D3', 'Hurdy Gurdy G#3', 'Hurdy Gurdy C4', 'Hurdy Gurdy F4'];
 let musicRequest = null;
 let musicQueueRunning = false;
-async function fetchMusicFile(track) {
+async function fetchMusicFile(track, retry) {
     const controller = new AbortController();
     musicRequest = controller;
     let timer;
@@ -159,9 +159,16 @@ async function fetchMusicFile(track) {
     reset();
     try {
         track.bytes = 0;
-        const res = await fetch(track.url, {credentials:'same-origin', cache:'no-store', signal:controller.signal});
+        track.http = null;
+        const url = retry ? track.url + '&retry=' + Date.now() : track.url;
+        const res = await fetch(url, {credentials:'same-origin', cache:'no-store', signal:controller.signal});
         track.http = res.status;
-        if (res.status !== 200) throw new Error('HTTP ' + res.status);
+        if (res.status !== 200) {
+            const origin = res.headers.get('X-RusTrata-Asset');
+            const reason = ['missing-file', 'unknown-key', 'unreadable'].includes(origin)
+                ? ' ' + origin : '';
+            throw new Error('HTTP ' + res.status + reason);
+        }
         if (!/^audio\/mpeg\b/i.test(res.headers.get('Content-Type') || '')) throw new Error('Not MP3');
         const expected = Number(res.headers.get('Content-Length'));
         let blob;
@@ -197,7 +204,8 @@ async function queueMusicFiles() {
             track.loading = true;
             for (let i=0; i<2 && !musicStopped && !musicEnding; i++) {
                 try {
-                    const file = await fetchMusicFile(track);
+                    const file = await fetchMusicFile(track, i > 0);
+                    track.problem = null;
                     if (musicStopped || musicEnding) return;
                     track.local = URL.createObjectURL(file);
                     track.audio.src = track.local;
@@ -205,7 +213,7 @@ async function queueMusicFiles() {
                     break;
                 } catch (err) {
                     track.problem = err.name === 'AbortError' ? 'Timeout' : err.message;
-                    if ([401,403,404].includes(track.http) || musicStopped || musicEnding) break;
+                    if ([401,403].includes(track.http) || err.message.includes("missing-file") || err.message.includes("unknown-key") || musicStopped || musicEnding) break;
                 }
             }
             track.loading = false;
@@ -295,6 +303,11 @@ function initKeyMusic() {
             if (!canRecover(track)) return;
             cancelRecovery(track);
             track.needsInput = false;
+            track.playError = null;
+            if (track.direct) {
+                track.problem = null;
+                track.http = null;
+            }
             if (track.started === null) {
                 track.started = performance.now();
                 syncMasterVolume();
@@ -2249,10 +2262,10 @@ if (MAP_VARIANT === 1 && musicStatus) {
                 t.needsInput ? (en?'Tap to resume':'操作待ち') :
                 t.active ? (a.paused || a.readyState < 3 ? (en?'Buffering':'再生待ち') : (en?'Playing':'再生中')) :
                 t.local ? (en?'Ready':'取得済み') : t.direct ? (en?'Streaming':'直接配信') : (en?'Queued':'待機');
-            return musicNotes[i]+'  '+state+'  '+(t.bytes/1e6).toFixed(1)+' MB  '+a.currentTime.toFixed(1)+'s'+
+            return musicTitles[i]+'  '+state+'  '+(t.bytes/1e6).toFixed(1)+' MB  '+a.currentTime.toFixed(1)+'s'+
                 (t.problem?' / '+t.problem:t.http?' / HTTP '+t.http:'')+(t.playError?' / '+t.playError:'');
         });
-        musicStatus.textContent = ['V58 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
+        musicStatus.textContent = ['V60 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
     };
     retry.addEventListener('click', () => {
         if (musicStopped || musicEnding) return;

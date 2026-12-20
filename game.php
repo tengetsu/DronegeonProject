@@ -331,6 +331,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=music-20261221-v58"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=music-20261221-v60"></script>
   </body>
 </html>
