@@ -7,12 +7,13 @@ if (!rustrata_logged_in()) {
 }
 // 複数の音源を並行配信できるよう、認証後にセッションロックを解放。
 session_write_close();
+header('X-RusTrata-Version: 63');
 $files = [
-    'hg_cs3' => ['BGM/Hurdy Gurdy C#3.mp3', 'audio/mpeg'],
-    'hg_d3' => ['BGM/Hurdy Gurdy D3.mp3', 'audio/mpeg'],
-    'hg_gs3' => ['BGM/Hurdy Gurdy G#3.mp3', 'audio/mpeg'],
-    'hg_c4' => ['BGM/Hurdy Gurdy C4.mp3', 'audio/mpeg'],
-    'hg_f4' => ['BGM/Hurdy Gurdy F4.mp3', 'audio/mpeg'],
+    'hg_cs3' => ['BGM/01.mp3', 'audio/mpeg'],
+    'hg_d3' => ['BGM/02.mp3', 'audio/mpeg'],
+    'hg_gs3' => ['BGM/03.mp3', 'audio/mpeg'],
+    'hg_c4' => ['BGM/04.mp3', 'audio/mpeg'],
+    'hg_f4' => ['BGM/05.mp3', 'audio/mpeg'],
     'style.css' => ['style.css', 'text/css; charset=utf-8'],
     'game.js' => ['game.js', 'text/javascript; charset=utf-8'],
     'walk' => ['SE/Walk.mp3', 'audio/mpeg'],
@@ -27,7 +28,30 @@ if (!array_key_exists($key, $files)) {
     exit;
 }
 [$relative, $mime] = $files[$key];
+// 配信用の番号を優先。移行中は同じ音の旧ファイル名だけを許可する。
+$previousNames = [
+    'BGM/01.mp3' => ['BGM/Hurdy Gurdy C#3.mp3', 'BGM/HurdyGurdy_Cs3.mp3'],
+    'BGM/02.mp3' => ['BGM/Hurdy Gurdy D3.mp3', 'BGM/HurdyGurdy_D3.mp3'],
+    'BGM/03.mp3' => ['BGM/Hurdy Gurdy G#3.mp3', 'BGM/HurdyGurdy_Gs3.mp3'],
+    'BGM/04.mp3' => ['BGM/Hurdy Gurdy C4.mp3', 'BGM/HurdyGurdy_C4.mp3'],
+    'BGM/05.mp3' => ['BGM/Hurdy Gurdy F4.mp3', 'BGM/HurdyGurdy_F4.mp3'],
+];
 $path = __DIR__ . '/' . $relative;
+if (isset($previousNames[$relative])) {
+    foreach (array_merge([$relative], $previousNames[$relative]) as $candidate) {
+        $candidatePath = __DIR__ . '/' . $candidate;
+        if (is_file($candidatePath) && is_readable($candidatePath) && filesize($candidatePath) >= 1024) {
+            $path = $candidatePath;
+            break;
+        }
+    }
+    header('X-RusTrata-BGM: ' . basename($relative) . ($path === __DIR__ . '/' . $relative ? '' : ' (legacy)'));
+    if (is_file($path) && is_readable($path) && filesize($path) < 1024) {
+        header('X-RusTrata-Asset: invalid-file');
+        http_response_code(422);
+        exit;
+    }
+}
 if (!is_file($path)) {
     header('X-RusTrata-Asset: missing-file');
     http_response_code(404);

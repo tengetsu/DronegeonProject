@@ -69,8 +69,7 @@ const resolutionStatus = document.querySelector('#resolution-status');
 // ==================================================
 // Configuration Settings
 // ==================================================
-// 明るさの初期倍率。1.0が基準。
-let brightnessMultiplier = 1.0;
+// 明るさはCONFIGの50％を従来の150％とする。
 
 // BGM初期音量（0〜1）。
 
@@ -79,7 +78,7 @@ let masterVolume = 0.8;
 let sfxVolume = 0.8;
 // 第1ダンジョンのBGM。取得順は C#3 → D3 → G#3 → C4 → F4。
 // 長尺音源を一括デコードせず、認証済みの音声を順番に読み込む。
-const KEY_MUSIC_FADE_MS = 2000;
+const KEY_MUSIC_FADE_MS = 3000;
 const musicTracks = [
     ['hg_cs3', 0.36], ['hg_d3', 0.60], ['hg_gs3', 0.72],
     ['hg_c4', 0.64], ['hg_f4', 0.70]
@@ -87,7 +86,7 @@ const musicTracks = [
     const audio = new Audio();
     audio.preload = 'none';
     audio.loop = true;
-    const url = 'asset.php?file=' + id + '&v=60';
+    const url = 'asset.php?file=' + id + '&v=63';
 
     return { id, url, bytes:0, audio, level, attempt: 0, retries: 0, offset: 0, needsInput: false, retryTimer: 0, watchdog: 0, gain: null, active: false, started: null, pending: false };
 });
@@ -163,9 +162,12 @@ async function fetchMusicFile(track, retry) {
         const url = retry ? track.url + '&retry=' + Date.now() : track.url;
         const res = await fetch(url, {credentials:'same-origin', cache:'no-store', signal:controller.signal});
         track.http = res.status;
+        track.served = res.headers.get('X-RusTrata-BGM') || '';
+        if (res.status === 404 && !track.served)
+            track.served = res.headers.get('X-RusTrata-Version') === '63' ? 'asset V63' : 'no V63 header';
         if (res.status !== 200) {
             const origin = res.headers.get('X-RusTrata-Asset');
-            const reason = ['missing-file', 'unknown-key', 'unreadable'].includes(origin)
+            const reason = ['missing-file', 'unknown-key', 'unreadable', 'invalid-file'].includes(origin)
                 ? ' ' + origin : '';
             throw new Error('HTTP ' + res.status + reason);
         }
@@ -939,14 +941,14 @@ function torch(gx, gz, wallSide = null) {
     group.rotation.y = Math.atan2(nx, nz);
     group.scale.setScalar(torchScale);
     const iron = new THREE.MeshStandardMaterial({
-        color: IS_VIOLET_ALTAR ? 0x663151 : 0x3b3336, metalness: 0.68, roughness: 0.65,
-        emissive: IS_VIOLET_ALTAR ? 0x27071d : 0x090607
+        color: 0x3b3336, metalness: 0.68, roughness: 0.65,
+        emissive: 0x090607
     });
     const blackIron = new THREE.MeshStandardMaterial({
-        color: IS_VIOLET_ALTAR ? 0x33122f : 0x211c21, metalness: 0.7, roughness: 0.75
+        color: 0x211c21, metalness: 0.7, roughness: 0.75
     });
     const wood = new THREE.MeshStandardMaterial({
-        color: IS_VIOLET_ALTAR ? 0x60273a : 0x513323, roughness: 0.95
+        color: 0x513323, roughness: 0.95
     });
     const add = (geometry, material, x, yy, z) => {
         const mesh = new THREE.Mesh(geometry, material);
@@ -974,8 +976,7 @@ function torch(gx, gz, wallSide = null) {
     const flameRoot = new THREE.Group();
     flameRoot.position.set(0, y + 0.68, 0.41);
     group.add(flameRoot);
-    const flameColors = IS_VIOLET_ALTAR ? [0x8d236d, 0xd93a95, 0xf66acc, 0xffc1ea]
-                                             : [0xff4b16, 0xff9b2a, 0xffe36a, 0xfff3b0];
+    const flameColors = [0xff4b16, 0xff9b2a, 0xffe36a, 0xfff3b0];
     const flameMaterials = flameColors.map((color, i) => new THREE.MeshBasicMaterial({
         color, transparent:true, opacity:[0.86,0.94,0.96,0.98][i], depthWrite:false, side:THREE.DoubleSide
     }));
@@ -1021,7 +1022,7 @@ function torch(gx, gz, wallSide = null) {
         tongues.push({ mesh, x, z, h, height, phase: i * 1.37, baseVertices: new Float32Array(vertices), rings, sides });
     });
     const embers = [];
-    const emberMaterial = new THREE.MeshBasicMaterial({ color: IS_VIOLET_ALTAR ? 0xff6bcd : 0xffa342, transparent: true, opacity: 0.9, depthWrite: false });
+    const emberMaterial = new THREE.MeshBasicMaterial({ color: 0xffa342, transparent: true, opacity: 0.9, depthWrite: false });
     for (let i = 0; i < 7; i++) {
         const ember = new THREE.Mesh(new THREE.OctahedronGeometry(0.018 + (i % 3) * 0.005, 0), emberMaterial.clone());
         ember.visible = false;
@@ -1030,8 +1031,8 @@ function torch(gx, gz, wallSide = null) {
     }
     scene.add(group);
     // Warm light stays close to the wall torch, retaining the dark mood.
-    // 松明の光源：MAP02/01の色と光量、到達距離、減衰。
-    const light = new THREE.PointLight(IS_VIOLET_ALTAR ? 0xe44bb6 : 0xff8a42, IS_VIOLET_ALTAR ? 3.1 : 2.6, 6.5, 2);
+    // 松明は両マップ共通の暖色。光量はマップごとの設定を維持。
+    const light = new THREE.PointLight(0xff8a42, IS_VIOLET_ALTAR ? 3.1 : 2.6, 6.5, 2);
     light.position.set(wx + nx * (0.45 * torchScale), y + 0.83 * torchScale - 0.30, wz + nz * (0.45 * torchScale));
     light.castShadow = false;
     scene.add(light);
@@ -1589,7 +1590,9 @@ function showEndingScreen(kind) {
     overlay.querySelector('h1').textContent = title;
     overlay.querySelector('p').textContent = message;
     overlay.querySelector('#return-title').textContent = back;
-    overlay.style.zIndex = '110';
+    // スマホのタイトル用重なり順を解除し、暗転・白転より手前に表示。
+    overlay.classList.add('rustrata-ending-visible');
+    overlay.scrollTop = 0;
     overlay.style.opacity = '1';
     overlay.style.pointerEvents = 'auto';
     overlay.querySelector('#return-title').addEventListener('click', () => location.reload());
@@ -1842,9 +1845,9 @@ sfxVolumeInput.addEventListener('input', () => {
 // ==================================================
 // Brightness
 // ==================================================
-brightnessInput.addEventListener('input', () => {
-    brightnessMultiplier =
-        Number(brightnessInput.value) / 100;
+function applyBrightness() {
+    const brightnessMultiplier =
+        Number(brightnessInput.value) * 3 / 100;
     brightnessValue.textContent =
         brightnessInput.value + '%';
     // 画面全体の明るさ
@@ -1855,7 +1858,9 @@ brightnessInput.addEventListener('input', () => {
         0.48 * brightnessMultiplier;
     ambient.intensity =
         0.18 * brightnessMultiplier;
-});
+}
+brightnessInput.addEventListener('input', applyBrightness);
+applyBrightness();
 // ==================================================
 // Torch Shadows
 // ==================================================
@@ -2262,10 +2267,10 @@ if (MAP_VARIANT === 1 && musicStatus) {
                 t.needsInput ? (en?'Tap to resume':'操作待ち') :
                 t.active ? (a.paused || a.readyState < 3 ? (en?'Buffering':'再生待ち') : (en?'Playing':'再生中')) :
                 t.local ? (en?'Ready':'取得済み') : t.direct ? (en?'Streaming':'直接配信') : (en?'Queued':'待機');
-            return musicTitles[i]+'  '+state+'  '+(t.bytes/1e6).toFixed(1)+' MB  '+a.currentTime.toFixed(1)+'s'+
+            return musicTitles[i]+(t.served?' ['+t.served+']':'')+'  '+state+'  '+(t.bytes/1e6).toFixed(1)+' MB  '+a.currentTime.toFixed(1)+'s'+
                 (t.problem?' / '+t.problem:t.http?' / HTTP '+t.http:'')+(t.playError?' / '+t.playError:'');
         });
-        musicStatus.textContent = ['V60 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
+        musicStatus.textContent = ['V63 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
     };
     retry.addEventListener('click', () => {
         if (musicStopped || musicEnding) return;

@@ -1755,3 +1755,27 @@ body[data-rustrata-map="2"] .config-panel { border-color:#8e4677; }
   /* 調整: font-size=文字サイズ */
   .rustrata-map-choice small { font-size:9px; }
 }
+
+/* 終了画面はスマホ用タイトルの表示順（70）と白転・暗転（92・90）より手前に固定。 */
+#overlay.rustrata-ending-visible {
+  z-index: 110 !important;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  touch-action: pan-y;
+}
+#overlay.rustrata-ending-visible .rustrata-ending-panel {
+  flex: none;
+  max-width: 100%;
+  margin: auto;
+}
+@media (max-height: 480px) {
+  #overlay.rustrata-ending-visible .rustrata-ending-panel { padding: 14px 16px; }
+  #overlay.rustrata-ending-visible .rustrata-ending-ornament { font-size: 18px; }
+  #overlay.rustrata-ending-visible h1 { font-size: 26px; margin: 4px auto; }
+  #overlay.rustrata-ending-visible p { margin: 8px auto; line-height: 1.55; }
+  #overlay.rustrata-ending-visible #return-title { margin: 10px auto 0; }
+}

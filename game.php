@@ -186,7 +186,7 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title><?= $g('browserTitle') ?></title>
     <meta name="rustrata-language-token" content="<?= htmlspecialchars($_SESSION['rustrata_language_token'], ENT_QUOTES, 'UTF-8') ?>">
-    <link rel="stylesheet" href="asset.php?file=style.css&amp;v=music-20261220-v56">
+    <link rel="stylesheet" href="asset.php?file=style.css&amp;v=game-20261221-v63">
   </head>
   <body data-rustrata-map="<?= $selectedMap ?>">
     <!-- CONFIGの翻訳辞書。変更時は上部の $cfgTranslations を編集する。 -->
@@ -274,7 +274,7 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
           <h3 data-config-i18n="visuals"><?= $cfg('visuals') ?></h3>
           <div class="config-item">
             <label for="brightness" data-config-i18n="brightness"><?= $cfg('brightness') ?></label>
-            <div class="config-slider"><input id="brightness" type="range" min="0" max="200" value="100"><span id="brightness-value">100%</span></div>
+            <div class="config-slider"><input id="brightness" type="range" min="0" max="100" value="50"><span id="brightness-value">50%</span></div>
           </div>
           <div class="config-item"><label data-config-i18n="shadows"><?= $cfg('shadows') ?></label><label class="config-toggle"><input id="torch-shadows" type="checkbox"><span class="toggle-track"></span></label></div>
           <div class="config-item"><label data-config-i18n="bloom"><?= $cfg('bloom') ?></label><label class="config-toggle"><input id="bloom" type="checkbox"><span class="toggle-track"></span></label></div>
@@ -286,7 +286,16 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
         <div class="config-section">
           <div hidden style="margin-bottom:12px">
             <h3>BGM · MAP 01</h3>
-            <div id="music-status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace;color:#e8d4ac"></div>
+            <?php
+            // ゲーム画面の配信時に、新しい音源5本の配置と読み取り可否を確認。
+            $bgmReady = [];
+            foreach (['01','02','03','04','05'] as $num) {
+                $mp3 = __DIR__ . '/BGM/' . $num . '.mp3';
+                if (is_file($mp3) && is_readable($mp3) && filesize($mp3) > 1024) $bgmReady[] = $num;
+            }
+          ?>
+          <div style="font:12px/1.6 monospace;color:#e8d4ac">V63 PHP · BGM <?= count($bgmReady) ?>/5 [<?= implode(' ', $bgmReady) ?>]</div>
+          <div id="music-status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace;color:#e8d4ac"></div>
             <button type="button" class="config-back" id="music-retry">BGMの再生を再試行</button>
           </div>
           <h3 data-config-i18n="seCheck"><?= $cfg('seCheck') ?></h3>
@@ -331,6 +340,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=music-20261221-v60"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=music-20261221-v63"></script>
   </body>
 </html>
