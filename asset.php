@@ -7,7 +7,7 @@ if (!rustrata_logged_in()) {
 }
 // 複数の音源を並行配信できるよう、認証後にセッションロックを解放。
 session_write_close();
-header('X-RusTrata-Version: 63');
+header('X-RusTrata-Version: 68');
 $files = [
     'hg_cs3' => ['BGM/01.mp3', 'audio/mpeg'],
     'hg_d3' => ['BGM/02.mp3', 'audio/mpeg'],

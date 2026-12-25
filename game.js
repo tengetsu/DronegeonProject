@@ -78,7 +78,12 @@ let masterVolume = 0.8;
 let sfxVolume = 0.8;
 // 第1ダンジョンのBGM。取得順は C#3 → D3 → G#3 → C4 → F4。
 // 長尺音源を一括デコードせず、認証済みの音声を順番に読み込む。
-const KEY_MUSIC_FADE_MS = 3000;
+const KEY_MUSIC_FADE_MS = 5000;
+// 二次曲線で序盤を抑える。再生開始から2.5秒で25%、5秒で100%。
+function keyFadeGain(elapsedMs) {
+    const progress = Math.min(1, Math.max(0, elapsedMs / KEY_MUSIC_FADE_MS));
+    return progress * progress;
+}
 const musicTracks = [
     ['hg_cs3', 0.36], ['hg_d3', 0.60], ['hg_gs3', 0.72],
     ['hg_c4', 0.64], ['hg_f4', 0.70]
@@ -86,7 +91,7 @@ const musicTracks = [
     const audio = new Audio();
     audio.preload = 'none';
     audio.loop = true;
-    const url = 'asset.php?file=' + id + '&v=63';
+    const url = 'asset.php?file=' + id + '&v=68';
 
     return { id, url, bytes:0, audio, level, attempt: 0, retries: 0, offset: 0, needsInput: false, retryTimer: 0, watchdog: 0, gain: null, active: false, started: null, pending: false };
 });
@@ -112,7 +117,16 @@ function prepareDungeonMusic() {
             const gain = musicContext.createGain();
             gain.gain.value = 0;
             gain.connect(limiter);
-            musicContext.createMediaElementSource(track.audio).connect(gain);
+            // 音源ごとのフェードとCONFIGの音量を独立させる。
+            const envelope = musicContext.createGain();
+            if (typeof envelope.gain.linearRampToValueAtTime === 'function') {
+                envelope.gain.value = 0;
+                track.envelope = envelope.gain;
+                envelope.connect(gain);
+                musicContext.createMediaElementSource(track.audio).connect(envelope);
+            } else {
+                musicContext.createMediaElementSource(track.audio).connect(gain);
+            }
             track.gain = gain.gain;
         }
     } catch (error) {
@@ -124,14 +138,19 @@ function resumeMusicContext() {
         musicContext.resume().catch(error => console.warn('RUSTRATA: audio resume', error));
 }
 function syncMasterVolume() {
-    if (musicStopped) return;
+    // 開始前はCONFIGの値だけ保持。音声経路の確定前に音源自体を無音にしない。
+    if (!keyMusicReady || musicStopped) return;
     const now = performance.now();
     const out = musicEnding ? Math.max(0, 1 - (now - musicEnding.start) / musicEnding.ms) : 1;
     let changing = !!musicEnding;
     for (const track of musicTracks) {
+        if (track.envelope) {
+            track.gain.value = masterVolume * track.level;
+            continue;
+        }
         // 終了演出に入った時点の音量から全パートを同時に下げる。
         const elapsed = (musicEnding ? musicEnding.start : now) - track.started;
-        const amount = track.started === null ? 0 : Math.min(1, elapsed / KEY_MUSIC_FADE_MS);
+        const amount = track.started === null ? 0 : keyFadeGain(elapsed);
         if (track.started !== null && amount < 1) changing = true;
         const volume = Math.max(0, Math.min(1, masterVolume * track.level * amount * out));
         if (track.gain) track.gain.value = volume;
@@ -164,7 +183,7 @@ async function fetchMusicFile(track, retry) {
         track.http = res.status;
         track.served = res.headers.get('X-RusTrata-BGM') || '';
         if (res.status === 404 && !track.served)
-            track.served = res.headers.get('X-RusTrata-Version') === '63' ? 'asset V63' : 'no V63 header';
+            track.served = res.headers.get('X-RusTrata-Version') === '68' ? 'asset V68' : 'no V68 header';
         if (res.status !== 200) {
             const origin = res.headers.get('X-RusTrata-Asset');
             const reason = ['missing-file', 'unknown-key', 'unreadable', 'invalid-file'].includes(origin)
@@ -312,6 +331,18 @@ function initKeyMusic() {
             }
             if (track.started === null) {
                 track.started = performance.now();
+                // 実際に再生が始まった曲だけを5秒かけて追加。再開時は重複させない。
+                if (track.envelope) {
+                    const now = musicContext.currentTime;
+                    track.audioStart = now;
+                    track.envelope.setValueAtTime(0, now);
+                    // 終了時に途中で取り消せるよう、短い区間で滑らかにつなぐ。
+                    const steps = 100;
+                    for (let i = 1; i <= steps; i++) {
+                        const ms = KEY_MUSIC_FADE_MS * i / steps;
+                        track.envelope.linearRampToValueAtTime(keyFadeGain(ms), now + ms / 1000);
+                    }
+                }
                 syncMasterVolume();
             }
         });
@@ -352,6 +383,14 @@ function fadeDungeonMusic(ms) {
     if (musicEnding || musicStopped) return;
     musicRequest?.abort();
     musicEnding = { start: performance.now(), ms };
+    for (const track of musicTracks) {
+        if (!track.envelope || track.started === null) continue;
+        const now = musicContext.currentTime;
+        const amount = keyFadeGain((now - track.audioStart) * 1000);
+        track.envelope.cancelScheduledValues(now);
+        track.envelope.setValueAtTime(amount, now);
+        track.envelope.linearRampToValueAtTime(0, now + ms / 1000);
+    }
     syncMasterVolume();
     setTimeout(stopDungeonMusic, ms);
 }
@@ -1138,7 +1177,7 @@ const relicLight = new THREE.PointLight(IS_VIOLET_ALTAR ? 0xf09ad9 : 0xd59b45, 2
 relicLight.position.set(mapWorldX(EXIT_CELL.gx) - MAP_CELL / 2, 1.4, mapWorldZ(EXIT_CELL.gz) - MAP_CELL / 2);
 scene.add(relicLight);
 // Five floating keys: two fixed positions and three randomized reachable cells.
-const keyGold = new THREE.MeshStandardMaterial({ color: IS_VIOLET_ALTAR ? 0xffaad5 : 0xf4c967, metalness: 0.75, roughness: 0.25, emissive: IS_VIOLET_ALTAR ? 0x62214c : 0x6a3c0a });
+const keyGold = new THREE.MeshStandardMaterial({ color: 0xf4c967, metalness: 0.75, roughness: 0.25, emissive: 0x6a3c0a });
 const dungeonKeys = KEY_CELLS.map((cell, index) => {
     const group = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.038, 6, 10), keyGold);
@@ -1152,11 +1191,74 @@ const dungeonKeys = KEY_CELLS.map((cell, index) => {
     group.add(tooth);
     group.position.set(mapWorldX(cell.gx) - MAP_CELL / 2, 0.78, mapWorldZ(cell.gz) - MAP_CELL / 2);
     scene.add(group);
-    const light = new THREE.PointLight(IS_VIOLET_ALTAR ? 0xf26fcb : 0xffc45c, 0.8, 2.4);
+    const light = new THREE.PointLight(0xffc45c, 0.8, 2.4);
     light.position.copy(group.position);
     scene.add(light);
     return { cell, index, group, light, collected: false };
 });
+// 松明の光だけを壁と封印扉で遮る。影設定に依存せず両描画モードで使用。
+const torchWalls = new THREE.DataTexture(new Uint8Array(MAP_COLS * MAP_ROWS * 4),
+    MAP_COLS, MAP_ROWS, THREE.RGBAFormat);
+torchWalls.minFilter = torchWalls.magFilter = THREE.NearestFilter;
+torchWalls.generateMipmaps = false;
+function refreshTorchWalls() {
+    for (let z = 0; z < MAP_ROWS; z++) {
+        for (let x = 0; x < MAP_COLS; x++) {
+            const tile = RUSTRATA_MAP[z][x];
+            torchWalls.image.data[4 * (z * MAP_COLS + x)] = tile === '#' || tile === 'K' ? 255 : 0;
+        }
+    }
+    torchWalls.needsUpdate = true;
+}
+refreshTorchWalls();
+
+// 光源から描画点まで、通過するマスを境界順に検査。壁の手前の面は照らす。
+const torchVisibilityGLSL = `
+uniform sampler2D rtWallGrid;
+bool rtOccluded(vec3 lampView, vec3 pixelView) {
+    vec2 src = vec2(${MAP_GRID_ORIGIN.toFixed(1)}) -
+        (cameraPosition + lampView * mat3(viewMatrix)).xz / ${MAP_CELL.toFixed(4)};
+    vec2 ray = ((lampView - pixelView) * mat3(viewMatrix)).xz / ${MAP_CELL.toFixed(4)};
+    vec2 cell = floor(src);
+    vec2 dest = floor(src + ray * 0.9999);
+    if (all(equal(cell, dest))) return false;
+    vec2 inc = sign(ray);
+    vec2 stride = 1.0 / max(abs(ray), vec2(0.000001));
+    vec2 edge = (0.5 + inc * (cell + 0.5 - src)) * stride;
+    for (int hop = 0; hop < 6; ++hop) {
+        if (edge.x < edge.y) {
+            cell.x += inc.x;
+            edge.x += stride.x;
+        } else {
+            cell.y += inc.y;
+            edge.y += stride.y;
+        }
+        if (texture2D(rtWallGrid, (cell + 0.5) / vec2(${MAP_COLS.toFixed(1)}, ${MAP_ROWS.toFixed(1)})).r > 0.5) return true;
+        if (all(equal(cell, dest))) return false;
+    }
+    return true;
+}
+`;
+// Three.js r160 の点光源処理で松明（到達距離6.5）だけを選別。鍵や遺物は従来のまま。
+function clipTorchLight(shader) {
+    const lighting = THREE.ShaderChunk.lights_fragment_begin.replace(
+        /getPointLightInfo\s*\([^;]+\);/,
+        `$&
+        if (directLight.visible && pointLight.distance == 6.5) {
+            if (rtOccluded(pointLight.position, -vViewPosition)) {
+                directLight.color = vec3(0.0);
+                directLight.visible = false;
+            }
+        }`);
+    shader.uniforms.rtWallGrid = { value: torchWalls };
+    shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', torchVisibilityGLSL + '\nvoid main() {')
+        .replace('#include <lights_fragment_begin>', lighting);
+}
+scene.traverse(obj => {
+    if (obj.material?.isMeshStandardMaterial) obj.material.onBeforeCompile = clipTorchLight;
+});
+
 function unlockGateWithKey() {
     if (gateUnlocked || collectedKeyCount !== 5)
         return;
@@ -1170,6 +1272,7 @@ function unlockGateWithKey() {
         sealedGate = null;
     }
     RUSTRATA_MAP[GATE_CELL.gz] = RUSTRATA_MAP[GATE_CELL.gz].substring(0, GATE_CELL.gx) + '.' + RUSTRATA_MAP[GATE_CELL.gz].substring(GATE_CELL.gx + 1);
+    refreshTorchWalls();
     const wx = mapWorldX(GATE_CELL.gx) - MAP_CELL / 2, wz = mapWorldZ(GATE_CELL.gz) - MAP_CELL / 2;
     const floor = new THREE.Mesh(rustrataFloorGeo, rustrataFloorSlabs);
     floor.position.set(wx, 0.002, wz);
@@ -1196,12 +1299,19 @@ function checkDungeonKeyPickup() {
             continue;
         key.collected = true;
         collectedKeyCount++;
-        addKeyMusic(collectedKeyCount);
+        // 取得フレームの描画を先に済ませ、再生開始は別タスクに分ける。
+        if (MAP_VARIANT === 1) {
+            const count = collectedKeyCount;
+            setTimeout(() => {
+                if (gameStarted && !won) addKeyMusic(count);
+            }, 0);
+        }
         if (key.cell.gx === 3 && key.cell.gz === 1 && keyQuestDeadline === null)
             keyQuestDeadline = performance.now() + KEY_QUEST_DURATION_MS;
         updateKeyQuestHud();
         scene.remove(key.group);
-        scene.remove(key.light);
+        // 点光源数を固定し、取得ごとのシェーダー再コンパイルを防ぐ。
+        key.light.intensity = 0;
         drawRetroMap();
         if (key.cell.gx === 3 && key.cell.gz === 1) {
             showGateOpeningMessage('questStart');
@@ -1523,9 +1633,6 @@ function showGateOpeningMessage(kind = 'gateOpened') {
     layer.querySelector('p').textContent = gameText(kind + 'Message');
     if (gateAnnouncementTimer)
         clearTimeout(gateAnnouncementTimer);
-    layer.classList.remove('visible');
-    // Force transition restart if the message is triggered again.
-    void layer.offsetWidth;
     layer.classList.add('visible');
     gateAnnouncementTimer = setTimeout(() => {
         layer.classList.remove('visible');
@@ -1868,7 +1975,7 @@ function applyShadowSettings() {
     shadowsEnabled = torchShadowsInput.checked;
     // レンダラー全体の影描画
     renderer.shadowMap.enabled = shadowsEnabled;
-    // 松明ごとの影生成も切り替える
+    // 松明の遮光は壁マップで行い、個別のシャドウマップは作らない
     torches.forEach((torch) => {
         torch.light.castShadow = false;
     });
@@ -2270,7 +2377,7 @@ if (MAP_VARIANT === 1 && musicStatus) {
             return musicTitles[i]+(t.served?' ['+t.served+']':'')+'  '+state+'  '+(t.bytes/1e6).toFixed(1)+' MB  '+a.currentTime.toFixed(1)+'s'+
                 (t.problem?' / '+t.problem:t.http?' / HTTP '+t.http:'')+(t.playError?' / '+t.playError:'');
         });
-        musicStatus.textContent = ['V63 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
+        musicStatus.textContent = ['V68 · '+(musicContext?.state || 'HTML Audio')+' · '+Math.round(masterVolume*100)+'%',...lines].join('\n');
     };
     retry.addEventListener('click', () => {
         if (musicStopped || musicEnding) return;

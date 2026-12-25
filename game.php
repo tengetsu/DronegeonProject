@@ -294,7 +294,7 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
                 if (is_file($mp3) && is_readable($mp3) && filesize($mp3) > 1024) $bgmReady[] = $num;
             }
           ?>
-          <div style="font:12px/1.6 monospace;color:#e8d4ac">V63 PHP · BGM <?= count($bgmReady) ?>/5 [<?= implode(' ', $bgmReady) ?>]</div>
+          <div style="font:12px/1.6 monospace;color:#e8d4ac">V68 PHP · BGM <?= count($bgmReady) ?>/5 [<?= implode(' ', $bgmReady) ?>]</div>
           <div id="music-status" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace;color:#e8d4ac"></div>
             <button type="button" class="config-back" id="music-retry">BGMの再生を再試行</button>
           </div>
@@ -340,6 +340,6 @@ $g = static fn(string $key): string => htmlspecialchars($gameTranslations[$gameL
   }, 15000);
 })();
 </script>
-<script type="module" src="asset.php?file=game.js&amp;v=music-20261221-v63"></script>
+<script type="module" src="asset.php?file=game.js&amp;v=music-20261224-v68"></script>
   </body>
 </html>
